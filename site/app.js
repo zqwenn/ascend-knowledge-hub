@@ -37,12 +37,16 @@ function cards(){
 function score(s,label,val){
  return '<div class="score">'+safe(label)+' <b>'+pct(val,s.total)+'</b>　<span class="note">'+num(val)+' / '+num(s.total)+'</span><div class="meter"><i style="width:'+pct(val,s.total)+'"></i></div></div>';
 }
+function delta(s){
+ if(!s.delta)return '<p>首次收录 · 等待上游下一次提交</p>';
+ return '<p>与 '+safe(s.prior.slice(0,8))+' 相比，索引新增 '+s.delta.added+' 条，元数据更新 '+s.delta.updated+' 条，移除 '+s.delta.removed+' 条。</p>';
+}
 function panels(){
  $('topics').innerHTML='<h2>跨仓主题</h2><p>在标题和文件名中匹配规范化关键词，展示至少两个仓库共有的主题。点击查看各仓对应条目。关联仅是检索线索，不代表实现等价。</p><div class="grid panel">'+topics.map(t=>'<button class="topic"><h3>'+safe(t.label)+'</h3>'+sources.filter(s=>t.by[s.key]).map(s=>'<span class="badge" style="--color:'+colors[s.key]+'">'+symbols[s.key]+' · '+t.by[s.key]+'</span>').join('')+'</button>').join('')+'</div>';
  document.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{reset();$('q').value=topics[i].label;mode='common';goIndex()});
  $('quality').innerHTML='<h2>元数据覆盖评估</h2><p>只统计字段是否存在，不评价技术结论。不同仓库的编写规范不同，覆盖率不用于排名。点击查看缺少外部引用的条目。</p>'+sources.map(s=>'<div class="panel" style="--color:'+colors[s.key]+'"><div class="flex">'+badge(s)+'<button class="link" data-missing="'+s.key+'">查看未列引用的条目 ↗</button></div><div class="grid">'+score(s,'列出来源',s.rows.filter(r=>r.ref).length)+score(s,'标注硬件范围',s.rows.filter(r=>r.h.length).length)+score(s,'关联跨仓主题',s.rows.filter(r=>r.terms.length).length)+'</div><p>'+Object.entries(s.types).map(([k,n])=>safe(k)+' '+num(n)).join('　·　')+'</p></div>').join('')+'<div class="panel"><h3>统计口径</h3><p>明确案例只计 MindSpeed 的 Case Study 和 CANNBot 的 cases 子目录。MindIE infer-core 的 SOP、工作流和原理单列。按仓库及文件路径计数，排除导航页、模板和 README。跨仓不合并相似条目。</p><p>来源指 sources[].resource 或 provenance.evidence_refs 有值。卡内实测也可能未列外部引用。硬件范围取 platforms、conditions.chips、hardware 或 platforms，包含平台无关标记。主题覆盖取当前词表下的跨仓匹配。</p></div>';
  document.querySelectorAll('[data-missing]').forEach(b=>b.onclick=()=>{reset();$('repo').value=b.dataset.missing;$('citation').value='no';goIndex()});
- $('sync').innerHTML='<h2>同步状态</h2><p>每 15 分钟轮询上游默认分支，调度与 CDN 可能延迟。页面每分钟检查已发布版本。单仓失败保留上次索引，超过一小时未成功更新时标记为快照。时间均为北京时间。</p>'+sources.map(s=>'<div class="panel"><div class="flex">'+badge(s)+'<b class="'+(stale(s)?'warn':'ok')+'">'+(stale(s)?'快照 · 等待更新':'● 检查正常')+'</b></div><p>'+safe(s.folder)+'　·　'+num(s.total)+' 条索引　·　解析跳过 '+s.skipped.length+' 条</p><p>成功检查 '+time(s.checked)+'　·　上游提交 '+time(s.date)+'</p><div class="flex">'+out(s.url+'/tree/'+s.sha+'/'+s.folder,'浏览原仓 ↗')+out(s.url+'/commit/'+s.sha,'版本 '+s.sha.slice(0,8)+' ↗')+out('data/'+s.key+'.txt','源仓许可 ↗')+'</div></div>').join('')+'<div class="panel">'+out('https://github.com/zqwenn/ascend-knowledge-hub/actions/workflows/sync.yml','查看完整同步日志与手动更新入口 ↗')+'</div>';
+ $('sync').innerHTML='<h2>同步状态</h2><p>每 15 分钟轮询上游默认分支，调度与 CDN 可能延迟。页面每分钟检查已发布版本。单仓失败保留上次索引，超过一小时未成功更新时标记为快照。时间均为北京时间。</p>'+sources.map(s=>'<div class="panel"><div class="flex">'+badge(s)+'<b class="'+(stale(s)?'warn':'ok')+'">'+(stale(s)?'快照 · 等待更新':'● 检查正常')+'</b></div><p>'+safe(s.folder)+'　·　'+num(s.total)+' 条索引　·　解析跳过 '+s.skipped.length+' 条</p><p>成功检查 '+time(s.checked)+'　·　上游提交 '+time(s.date)+'</p>'+delta(s)+'<div class="flex">'+out(s.url+'/tree/'+s.sha+'/'+s.folder,'浏览原仓 ↗')+out(s.url+'/commit/'+s.sha,'版本 '+s.sha.slice(0,8)+' ↗')+out('data/'+s.key+'.txt','源仓许可 ↗')+'</div></div>').join('')+'<div class="panel">'+out('https://github.com/zqwenn/ascend-knowledge-hub/actions/workflows/sync.yml','查看完整同步日志与手动更新入口 ↗')+'</div>';
 }
 function options(id,label,items){
  const select=$(id),old=select.value;

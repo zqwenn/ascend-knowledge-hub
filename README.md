@@ -1,3 +1,41 @@
 # Ascend Knowledge Hub
 
-昇腾知识跨仓索引与评估服务。内容、历史版本、贡献和审核都归源仓。这里仅部署索引服务，不收录知识正文。
+[打开站点](https://zqwenn.github.io/ascend-knowledge-hub/) · [更新记录与手动触发](https://github.com/zqwenn/ascend-knowledge-hub/actions/workflows/sync.yml)
+
+社区维护的只读跨仓索引。知识正文、版本和审批权归各自源仓。Hub 不维护知识副本，不提供修改原仓或自动发布案例的接口。条目指向被索引提交中的原始文件。修订和贡献请到对应源仓办理。
+
+| 源仓与扫描目录 | 明确案例口径 |
+| --- | --- |
+| [MindSpeed-Agent](https://gitcode.com/Ascend/MindSpeed-Agent) · `knowledge/cases` | Case Study，Reference 单列 |
+| [CANNBot Knowledge](https://gitcode.com/cann/cannbot-knowledge) · `knowledge` | 路径位于 cases 子目录，或类型为 Case Study。API、Runbook 和优化指南不自动归为案例 |
+| [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes/infer-core` | 仅原 knowledge-infer-core 对应语料。SOP、工作流和原理按原类型展示 |
+
+## 工作方式
+
+- GitHub Actions 每小时第 7、22、37、52 分钟检查公开默认分支，也可用 Run workflow 触发。GitHub 调度和 CDN 可能延迟。浏览器每分钟获取一次已发布的索引状态，刷新按钮只重新拉取发布物。
+- 更新时在临时目录读取 Git 提交，解析 Markdown 头部，略过模板、README 与 index。只将标题、路径、ID、分类、状态、层级、硬件标注、证据等级、引用存在标记及来源版本等索引字段和源仓许可发布到 Pages。正文、引用地址、原始实验和用户数据不写入 Hub。构建产物位于 `site/data/`，不提交 Git。
+- 源仓无变化时复用上次发布并通过 SHA256 核对的索引。某仓失败时沿用上次索引并标明快照。无可恢复索引时停止整次发布，保留已有站点。超过一小时未成功检查也显示快照。
+- 按源仓和文件路径计数。跨仓关联按标题、文件名的规范化词表匹配。只展示两个以上仓库命中的主题，属于检索线索，不判定技术等价或合并条目。
+- 评估按仓展示外部来源字段、硬件条件、跨仓主题的标注覆盖率。来源只判断字段有值，未逐条验证引用有效性。没有标注不等于错误或缺少实测。Hub 不替源仓判定案例技术质量或版本晋级。
+
+## 本地运行
+
+使用 Git 和 Python 3.12。在项目根目录运行以下命令。
+
+```sh
+python -m pip install PyYAML==6.0.3
+python -m unittest discover -v
+python sync.py
+python -m http.server 8080 --directory site
+```
+
+若本地有对应检出，也可在三个仓库分别执行 `git fetch origin HEAD`，随后在 Hub 中运行 `python sync.py --local ..`。读取 FETCH_HEAD，不读取未提交修改。首次运行后访问 http://localhost:8080/ 。
+
+源仓许可随索引提供，请查阅站点「同步状态」。本项目不是昇腾官方服务。
+
+
+## 增量更新
+
+与上次成功索引的提交按路径比较，记录新增、移除和索引字段发生变化的条目数。纯正文变化仍更新源仓版本，未计入字段变动。重命名按移除和新增计。第一次成功接入无对照版本。
+
+已开放 GitHub repository_dispatch 事件 `upstream-changed`。有 Hub 授权的上游维护者可从自己的发布流程发出事件，提前触发检查。事件体不提供仓库地址或执行指令，Hub 始终只读取配置的三个仓库。默认使用定时轮询，无须向上游写入任何内容。

@@ -54,6 +54,14 @@ def parse(key, path, raw):
             "e": m.get("evidence_strength") or "", "i": str(m.get("id") or "")}
 
 
+def changes(before, after):
+    """Compare only the published index, never card bodies."""
+    left = {r["p"]: r for r in before}
+    right = {r["p"]: r for r in after}
+    return {"added": len(right.keys() - left.keys()), "removed": len(left.keys() - right.keys()),
+            "updated": sum(left[p] != right[p] for p in left.keys() & right.keys())}
+
+
 def scan(key, repo, ref):
     name, url, folder, license_path = SOURCES[key]
     sha = git(repo, "rev-parse", ref)
@@ -130,7 +138,11 @@ def main():
                     else:
                         git(temp, "init", "-q")
                         git(temp, "fetch", "--quiet", "--depth=1", url + ".git", "HEAD")
+                        previous = json.loads((ROOT / (key + ".json")).read_bytes()) if key in old else None
                         info = scan(key, temp, "FETCH_HEAD")
+                        if previous is not None:
+                            info["delta"] = changes(previous, json.loads((ROOT / (key + ".json")).read_bytes()))
+                            info["prior"] = old[key]["sha"]
                 info["ok"] = True
                 info["checked"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         except Exception as exc:

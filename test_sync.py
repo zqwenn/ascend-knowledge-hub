@@ -35,3 +35,8 @@ class IndexTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync.restore("ms", None)
 
+
+    def test_deltas(self):
+        before = [{"p": "a"}, {"p": "b"}, {"p": "z"}]
+        after = [{"p": "b", "t": "changed"}, {"p": "c"}, {"p": "z"}]
+        self.assertEqual(sync.changes(before, after), {"added": 1, "removed": 1, "updated": 1})
