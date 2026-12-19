@@ -20,17 +20,29 @@ class IndexTest(unittest.TestCase):
         self.assertFalse(self.row("cann", "type: Runbook")["c"])
 
     def test_infer_core(self):
-        row = self.row("ie", "category: sop\ntier: L2\nprovenance: {evidence_refs: [ref]}")
+        row = self.row("ie", "schema: mindie-graded-unit/1\nid: test\ncategory: sop\ntier: L2\nprovenance: {evidence_refs: [ref]}")
         self.assertTrue(row["ref"])
         self.assertFalse(row["c"])
         self.assertEqual(row["l"], "L2")
+
+    def test_mindie_scope(self):
+        self.assertEqual(sync.SOURCES["ie"][2], "corpora/nodes")
+        narrow = b'{"sources":[{"key":"ie","url":"https://github.com/mindie-agent/mindie-agent","folder":"corpora/nodes/infer-core","sha":"abc"}]}'
+        with patch("sync.fetch", return_value=narrow):
+            with self.assertRaisesRegex(ValueError, "scope"):
+                sync.restore("ie", {"sha": "abc"})
+
+    def test_invalid_unit(self):
+        for fields in ["id: demo", "schema: mindie-graded-unit/1"]:
+            with self.assertRaises(ValueError):
+                self.row("ie", "category: sop\n" + fields)
 
     def test_malformed(self):
         with self.assertRaises(ValueError):
             sync.parse("cann", "p", b"# Note")
 
     def test_reject_torn_snapshot(self):
-        manifest = b'{"sources":[{"key":"ms","url":"https://gitcode.com/Ascend/MindSpeed-Agent","digest":"invalid"}]}'
+        manifest = b'{"sources":[{"key":"ms","url":"https://gitcode.com/Ascend/MindSpeed-Agent","folder":"knowledge/cases","digest":"invalid"}]}'
         with patch("sync.fetch", side_effect=[manifest, b"[]", b"license"]):
             with self.assertRaises(ValueError):
                 sync.restore("ms", None)

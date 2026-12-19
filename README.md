@@ -8,7 +8,7 @@
 | --- | --- |
 | [MindSpeed-Agent](https://gitcode.com/Ascend/MindSpeed-Agent) · `knowledge/cases` | Case Study，Reference 单列 |
 | [CANNBot Knowledge](https://gitcode.com/cann/cannbot-knowledge) · `knowledge` | 路径位于 cases 子目录，或类型为 Case Study。API、Runbook 和优化指南不自动归为案例 |
-| [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes/infer-core` | 仅原 knowledge-infer-core 对应语料。SOP、工作流和原理按原类型展示 |
+| [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes` | 递归索引所有领域的 mindie-graded-unit/1，按 ID 去重，按原类型和层级展示。corpora/evidence 下的 JSON 文件单独计数，不计入知识单元或明确案例 |
 
 ## 工作方式
 

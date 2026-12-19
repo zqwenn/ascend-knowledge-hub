@@ -19,7 +19,7 @@ PUBLIC = "https://zqwenn.github.io/ascend-knowledge-hub/data/"
 SOURCES = {
     "ms": ("MindSpeed-Agent", "https://gitcode.com/Ascend/MindSpeed-Agent", "knowledge/cases", "LICENSE"),
     "cann": ("CANNBot Knowledge", "https://gitcode.com/cann/cannbot-knowledge", "knowledge", "LICENSE"),
-    "ie": ("MindIE · infer-core", "https://github.com/mindie-agent/mindie-agent", "corpora/nodes/infer-core", "corpora/LICENSE"),
+    "ie": ("MindIE Agent", "https://github.com/mindie-agent/mindie-agent", "corpora/nodes", "corpora/LICENSE"),
 }
 HEADER = re.compile(rb"\A(?:\xef\xbb\xbf)?---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|$)", re.S)
 
@@ -48,6 +48,8 @@ def parse(key, path, raw):
     sources = m.get("sources") or []
     cited = any(isinstance(s, dict) and bool(s.get("resource")) for s in sources)
     if key == "ie":
+        if m.get("schema") != "mindie-graded-unit/1" or not isinstance(m.get("id"), str) or not m["id"].strip():
+            raise ValueError("invalid MindIE unit")
         cited = bool((m.get("provenance") or {}).get("evidence_refs"))
     return {"ref": cited, "p": path, "t": title[:240], "k": kind, "s": m.get("status") or "",
             "c": case, "l": level or "", "h": chips,
@@ -66,7 +68,7 @@ def scan(key, repo, ref):
     name, url, folder, license_path = SOURCES[key]
     sha = git(repo, "rev-parse", ref)
     date = git(repo, "show", "-s", "--format=%cI", sha)
-    rows, skipped = [], []
+    rows, skipped, ids = [], [], set()
     with subprocess.Popen(["git", "-C", str(repo), "archive", sha, folder], stdout=subprocess.PIPE) as proc:
         with tarfile.open(fileobj=proc.stdout, mode="r|") as archive:
             for entry in archive:
@@ -74,7 +76,12 @@ def scan(key, repo, ref):
                 if not entry.isfile() or not path.endswith(".md") or Path(path).name.lower() in ("index.md", "_template.md", "readme.md"):
                     continue
                 try:
-                    rows.append(parse(key, path, archive.extractfile(entry).read(524288)))
+                    row = parse(key, path, archive.extractfile(entry).read(524288))
+                    if key == "ie":
+                        if row["i"] in ids:
+                            raise ValueError("duplicate MindIE id")
+                        ids.add(row["i"])
+                    rows.append(row)
                 except (ValueError, AttributeError, KeyError, TypeError, yaml.YAMLError) as exc:
                     skipped.append(path)
                     print("skipped", path, type(exc).__name__, flush=True)
@@ -87,6 +94,11 @@ def scan(key, repo, ref):
     info = {"key": key, "name": name, "url": url, "folder": folder, "sha": sha, "date": date,
             "total": len(rows), "cases": sum(r["c"] for r in rows), "skipped": skipped,
             "types": dict(collections.Counter(r["k"] for r in rows)), "digest": hashlib.sha256(data).hexdigest()}
+    if key == "ie":
+        info["domains"] = dict(collections.Counter(r["p"].split("/")[2] for r in rows))
+        info["levels"] = dict(collections.Counter(r["l"] for r in rows))
+        evidence = git(repo, "ls-tree", "-r", "--name-only", sha, "--", "corpora/evidence")
+        info["evidence_files"] = sum(path.endswith(".json") for path in evidence.splitlines())
     license_text = git(repo, "show", sha + ":" + license_path)
     (ROOT / (key + ".json")).write_bytes(data)
     (ROOT / (key + ".txt")).write_text(license_text + "\n", encoding="utf8")
@@ -98,14 +110,20 @@ def fetch(name):
         return resp.read(30000000)
 
 
+def compatible(key, record):
+    return (record.get("url"), record.get("folder")) == SOURCES[key][1:3]
+
+
 def restore(key, old):
     """Recover the last deployed per-source snapshot when an upstream is unavailable."""
     last = next(x for x in json.loads(fetch("manifest.json"))["sources"] if x["key"] == key)
+    if not compatible(key, last):
+        raise ValueError("snapshot scope changed")
     if old and (last["sha"] == old["sha"] or last["date"] < old["date"]):
         return old
     data = fetch(key + ".json")
     license_data = fetch(key + ".txt")
-    if last["url"] != SOURCES[key][1] or hashlib.sha256(data).hexdigest() != last["digest"]:
+    if hashlib.sha256(data).hexdigest() != last["digest"]:
         raise ValueError("invalid snapshot")
     (ROOT / (key + ".json")).write_bytes(data)
     (ROOT / (key + ".txt")).write_bytes(license_data)
@@ -119,6 +137,7 @@ def main():
     manifest = ROOT / "manifest.json"
     ROOT.mkdir(parents=True, exist_ok=True)
     old = {r["key"]: r for r in json.loads(manifest.read_bytes())["sources"]} if manifest.exists() else {}
+    old = {key: r for key, r in old.items() if key in SOURCES and compatible(key, r)}
     result = []
     os.environ["GIT_TERMINAL_PROMPT"] = "0"
     for key, (_, url, folder, _) in SOURCES.items():

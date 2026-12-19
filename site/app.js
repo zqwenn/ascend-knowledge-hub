@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x.toLocaleString('en-US'), pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
 const colors={ms:'#255aec',cann:'#00877b',ie:'#8055cf'},symbols={ms:'MS',cann:'CN',ie:'IE'};
-const names={'Case Study':'案例',Reference:'参考',Optimization:'优化',Runbook:'排障与操作',Guide:'指南',Concept:'概念',Operator:'算子',Example:'示例',Glossary:'术语',sop:'操作规程',workflow:'工作流',axiom:'原理',API:'API'};
+const names={'Case Study':'案例',Reference:'参考',Optimization:'优化',Runbook:'排障与操作',Guide:'指南',Concept:'概念',Operator:'算子',Example:'示例',Glossary:'术语',sop:'操作规程',workflow:'工作流',axiom:'原理',measurement:'测量',mutator:'调优模式',API:'API'};
 const terms=['RMSNorm','DeepSeek','Qwen','Attention','FlashAttention','MoE','MLA','HCCL','RoPE','Triton','AscendC','PyPTO','FSDP','LoRA','Matmul','KV Cache','vLLM','SGLang','AllReduce','Embedding','FP8','BF16','Softmax','GEMM','AllGather','LayerNorm','通信','量化','混合精度','预取','算子融合','并行','显存','流水线','分布式','推理','训练'];
 const normalize=q=>q.toLowerCase().replace(/[\s_\-./]/g,'');
 const time=x=>new Date(x).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'});
@@ -30,7 +30,7 @@ function cards(){
  $('sources').innerHTML=sources.map(s=>{
   const groups=Object.entries(s.types).sort((a,b)=>b[1]-a[1]),parts=groups.slice(0,groups.length>3?2:3);
   if(groups.length>3)parts.push(['其他',groups.slice(2).reduce((sum,v)=>sum+v[1],0)]);
-  return '<button class="source" data-src="'+s.key+'" style="--color:'+colors[s.key]+'"><div class="flex"><span class="badge">'+symbols[s.key]+'</span><strong>'+safe(s.name)+'</strong><span class="arrow">↗</span></div><div class="amount"><b>'+num(s.total)+'</b> 条索引<span class="'+(stale(s)?'warn':'')+'">'+(stale(s)?'上次快照':s.key==='ie'?'按知识单元分级':s.cases+' 条明确案例')+'</span></div><div class="segments">'+parts.map(([k,n],i)=>'<i style="opacity:'+[1,.58,.28][i]+';flex:'+n+'"></i>').join('')+'</div><div class="legend">'+parts.map(([k,n],i)=>'<span><i style="opacity:'+[1,.58,.28][i]+'"></i>'+safe(names[k]||k)+' '+num(n)+'</span>').join('')+'</div></button>';
+  return '<button class="source" data-src="'+s.key+'" style="--color:'+colors[s.key]+'"><div class="flex"><span class="badge">'+symbols[s.key]+'</span><strong>'+safe(s.name)+'</strong><span class="arrow">↗</span></div><div class="amount"><b>'+num(s.total)+'</b> 条索引<span class="'+(stale(s)?'warn':'')+'">'+(stale(s)?'上次快照':s.key==='ie'?Object.keys(s.domains||{}).length+' 个领域':s.cases+' 条明确案例')+'</span></div><div class="segments">'+parts.map(([k,n],i)=>'<i style="opacity:'+[1,.58,.28][i]+';flex:'+n+'"></i>').join('')+'</div><div class="legend">'+parts.map(([k,n],i)=>'<span><i style="opacity:'+[1,.58,.28][i]+'"></i>'+safe(names[k]||k)+' '+num(n)+'</span>').join('')+'</div></button>';
  }).join('');
  document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{let k=b.dataset.src;reset();$('repo').value=k;goIndex()});
 }
@@ -44,7 +44,7 @@ function delta(s){
 function panels(){
  $('topics').innerHTML='<h2>跨仓主题</h2><p>在标题和文件名中匹配规范化关键词，展示至少两个仓库共有的主题。点击查看各仓对应条目。关联仅是检索线索，不代表实现等价。</p><div class="grid panel">'+topics.map(t=>'<button class="topic"><h3>'+safe(t.label)+'</h3>'+sources.filter(s=>t.by[s.key]).map(s=>'<span class="badge" style="--color:'+colors[s.key]+'">'+symbols[s.key]+' · '+t.by[s.key]+'</span>').join('')+'</button>').join('')+'</div>';
  document.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{reset();$('q').value=topics[i].label;mode='common';goIndex()});
- $('quality').innerHTML='<h2>元数据覆盖评估</h2><p>只统计字段是否存在，不评价技术结论。不同仓库的编写规范不同，覆盖率不用于排名。点击查看缺少外部引用的条目。</p>'+sources.map(s=>'<div class="panel" style="--color:'+colors[s.key]+'"><div class="flex">'+badge(s)+'<button class="link" data-missing="'+s.key+'">查看未列引用的条目 ↗</button></div><div class="grid">'+score(s,'列出来源',s.rows.filter(r=>r.ref).length)+score(s,'标注硬件范围',s.rows.filter(r=>r.h.length).length)+score(s,'关联跨仓主题',s.rows.filter(r=>r.terms.length).length)+'</div><p>'+Object.entries(s.types).map(([k,n])=>safe(k)+' '+num(n)).join('　·　')+'</p></div>').join('')+'<div class="panel"><h3>统计口径</h3><p>明确案例只计 MindSpeed 的 Case Study 和 CANNBot 的 cases 子目录。MindIE infer-core 的 SOP、工作流和原理单列。按仓库及文件路径计数，排除导航页、模板和 README。跨仓不合并相似条目。</p><p>来源指 sources[].resource 或 provenance.evidence_refs 有值。卡内实测也可能未列外部引用。硬件范围取 platforms、conditions.chips、hardware 或 platforms，包含平台无关标记。主题覆盖取当前词表下的跨仓匹配。</p></div>';
+ $('quality').innerHTML='<h2>元数据覆盖评估</h2><p>只统计字段是否存在，不评价技术结论。不同仓库的编写规范不同，覆盖率不用于排名。点击查看缺少外部引用的条目。</p>'+sources.map(s=>'<div class="panel" style="--color:'+colors[s.key]+'"><div class="flex">'+badge(s)+'<button class="link" data-missing="'+s.key+'">查看未列引用的条目 ↗</button></div><div class="grid">'+score(s,'列出来源',s.rows.filter(r=>r.ref).length)+score(s,'标注硬件范围',s.rows.filter(r=>r.h.length).length)+score(s,'关联跨仓主题',s.rows.filter(r=>r.terms.length).length)+'</div><p>'+Object.entries(s.types).map(([k,n])=>safe(k)+' '+num(n)).join('　·　')+'</p></div>').join('')+'<div class="panel"><h3>统计口径</h3><p>明确案例只计 MindSpeed 的 Case Study 和 CANNBot 的 cases 子目录。MindIE 全部领域按知识单元 ID 去重，证据文件另计。其他仓库按文件路径计数，排除导航页、模板和 README。跨仓不合并相似条目。</p><p>来源指 sources[].resource 或 provenance.evidence_refs 有值。卡内实测也可能未列外部引用。硬件范围取 platforms、conditions.chips、hardware 或 platforms，包含平台无关标记。主题覆盖取当前词表下的跨仓匹配。</p></div>';
  document.querySelectorAll('[data-missing]').forEach(b=>b.onclick=()=>{reset();$('repo').value=b.dataset.missing;$('citation').value='no';goIndex()});
  $('sync').innerHTML='<h2>同步状态</h2><p>每 15 分钟轮询上游默认分支，调度与 CDN 可能延迟。页面每分钟检查已发布版本。单仓失败保留上次索引，超过一小时未成功更新时标记为快照。时间均为北京时间。</p>'+sources.map(s=>'<div class="panel"><div class="flex">'+badge(s)+'<b class="'+(stale(s)?'warn':'ok')+'">'+(stale(s)?'快照 · 等待更新':'● 检查正常')+'</b></div><p>'+safe(s.folder)+'　·　'+num(s.total)+' 条索引　·　解析跳过 '+s.skipped.length+' 条</p><p>成功检查 '+time(s.checked)+'　·　上游提交 '+time(s.date)+'</p>'+delta(s)+'<div class="flex">'+out(s.url+'/tree/'+s.sha+'/'+s.folder,'浏览原仓 ↗')+out(s.url+'/commit/'+s.sha,'版本 '+s.sha.slice(0,8)+' ↗')+out('data/'+s.key+'.txt','源仓许可 ↗')+'</div></div>').join('')+'<div class="panel">'+out('https://github.com/zqwenn/ascend-knowledge-hub/actions/workflows/sync.yml','查看完整同步日志与手动更新入口 ↗')+'</div>';
 }
@@ -54,12 +54,15 @@ function options(id,label,items){
  if([...select.options].some(o=>o.value===old))select.value=old;
 }
 function reset(){
- for(const id of ['repo','type','q','platform','citation'])$(id).value='';
+ for(const id of ['repo','domain','type','q','platform','citation'])$(id).value='';
  mode='all';page=1;
 }
 function filter(){
  const words=$('q').value.trim().split(/\s+/).map(normalize).filter(Boolean),src=$('repo').value,kind=$('type').value,chip=$('platform').value,ref=$('citation').value;
- filtered=all.filter(r=>(!src||r.src.key===src)&&(!kind||r.k===kind)&&(!chip||r.h.includes(chip))&&(!ref||r.ref===(ref==='yes'))&&(mode==='all'||(mode==='case'?r.c:r.terms.length))&&words.every(w=>r.search.includes(w)));
+ $('mindie').hidden=src!=='ie';
+ if(src!=='ie')$('domain').value='';
+ const domain=$('domain').value;
+ filtered=all.filter(r=>(!domain||r.p.split('/')[2]===domain)&&(!src||r.src.key===src)&&(!kind||r.k===kind)&&(!chip||r.h.includes(chip))&&(!ref||r.ref===(ref==='yes'))&&(mode==='all'||(mode==='case'?r.c:r.terms.length))&&words.every(w=>r.search.includes(w)));
  document.querySelectorAll('[data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===src));
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  $('count').textContent=num(filtered.length)+' 条结果';
@@ -68,7 +71,7 @@ function filter(){
 function render(){
  const n=Math.max(1,Math.ceil(filtered.length/pageSize));
  const visible=filtered.slice((page-1)*pageSize,page*pageSize);
- $('items').innerHTML=visible.map(r=>'<div class="entry"><button>'+safe(r.t)+'<small>'+safe(r.h.slice(0,2).join(' · ')||r.p.split('/').slice(1,-1).join(' / '))+'</small></button>'+badge(r.src)+'<span class="note">'+safe((r.c?'案例':names[r.k]||r.k)+(r.l?' · '+r.l:''))+'</span><span class="note evidence">'+(r.ref?'已列引用':'未列引用')+'</span>'+out(link(r),'↗','external')+'</div>').join('')||'<div class="empty">没有符合条件的条目。试试重置筛选或缩短关键词。</div>';
+ $('items').innerHTML=visible.map(r=>'<div class="entry"><button>'+safe(r.t)+'<small>'+safe(r.h.slice(0,2).join(' · ')||r.p.split('/').slice(1,-1).join(' / '))+'</small></button>'+badge(r.src)+'<span class="note">'+safe((r.c?'案例':names[r.k]||r.k)+(r.l?' · '+r.l:''))+'</span><span class="note evidence">'+(r.ref?'已列引用':'未列引用')+'</span>'+out(link(r),'↗','external')+'</div>').join('')||($('repo').value==='ie'&&mode==='case'?'<div class="empty">MindIE 按知识单元分级。请切换到“全部知识”查看该仓条目。</div>':'<div class="empty">没有符合条件的条目。试试重置筛选或缩短关键词。</div>');
  document.querySelectorAll('.entry button').forEach((b,i)=>b.onclick=()=>openItem(visible[i]));
  document.querySelectorAll('.external').forEach(a=>a.title='打开源仓文件');
  $('page').textContent=page+' / '+num(n)+' 页';$('prev').disabled=page===1;$('next').disabled=page===n;
@@ -109,9 +112,14 @@ async function update(manual=false){
    topics=terms.map(label=>({label,by:Object.fromEntries(sources.map(s=>[s.key,s.rows.filter(r=>r.match.includes(normalize(label))).length]))})).filter(t=>Object.values(t.by).filter(Boolean).length>=2);
    for(const r of all)r.terms=topics.filter(t=>r.match.includes(normalize(t.label))).map(t=>t.label);
    options('repo','全部仓库',sources.map(s=>[s.key,s.name]));
+   if(!$('domain').options.length&&new URLSearchParams(location.search).get('repo')==='ie')$('repo').value='ie';
+   const ie=sources.find(s=>s.key==='ie');
+   options('domain','全部领域 · '+num(ie.total),Object.entries(ie.domains||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k,k+' · '+num(n)]));
    options('type','全部类型',[...new Set(all.map(r=>r.k))].map(k=>[k,names[k]+' · '+k]));
    options('platform','全部硬件',[...new Set(all.flatMap(r=>r.h))].sort().map(h=>[h,h]));
   }else next.forEach((s,i)=>Object.assign(sources[i],s));
+  const info=sources.find(s=>s.key==='ie');
+  $('levels').textContent=info.levels?'全仓分级　'+Object.entries(info.levels).sort().map(([k,n])=>k+' '+num(n)).join(' · ')+'　另有 '+num(info.evidence_files)+' 份证据文件，未计入总数':'';
   cards();panels();route();
   if(changed)filter();
   else document.querySelectorAll('[data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===$('repo').value));
@@ -124,7 +132,7 @@ $('refresh').onclick=()=>update(true);
 setInterval(()=>{if(!document.hidden)update()},60000);
 $('search').onsubmit=e=>{e.preventDefault();goIndex();$('index').scrollIntoView({behavior:'smooth'})};
 $('q').oninput=goIndex;
-for(const id of ['repo','type','platform','citation'])$(id).onchange=filter;
+for(const id of ['repo','domain','type','platform','citation'])$(id).onchange=filter;
 $('clear').onclick=()=>{reset();filter()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;filter()});
 for(const id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;render();$('index').scrollIntoView()};
