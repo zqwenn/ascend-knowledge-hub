@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="联合检索 MindSpeed-Agent、CANNBot Knowledge 和 MindIE 推理工程知识，查看跨仓关联、证据覆盖和同步状态。">
+<title>Ascend Knowledge Hub · 昇腾知识索引</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap flex"><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Ascend Knowledge Hub</a>
+<nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a></nav>
+<a class="gh" href="https://github.com/zqwenn/ascend-knowledge-hub" target="_blank" rel="noopener">GitHub ↗</a></div></header>
+<main class="wrap">
+<div class="banner">
+<svg viewBox="0 0 600 250" id="graph" aria-hidden="true"></svg>
+<div class="intro"><div class="small">ASCEND　/　KNOWLEDGE INDEX</div>
+<h1>昇腾工程知识索引</h1>
+<div class="numbers" id="numbers">正在读取公开索引…</div>
+<form id="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" id="q" aria-label="搜索索引" placeholder="搜索案例、算子、模型或报错关键词…" maxlength="160" autocomplete="off"><button>检索</button></form></div>
+</div>
+<div id="message" role="status"></div>
+<div class="flex strip"><b>接入源仓</b><span class="note" id="time"></span><button id="refresh" title="检查已发布的新索引">↻ 刷新索引</button></div>
+<div id="sources" class="grid"></div>
+<section id="index" hidden>
+<div class="flex heading"><h2>条目浏览</h2><div class="tabs"><button data-mode="all">全部知识</button><button data-mode="case">明确案例</button><button data-mode="common">跨仓主题</button></div><span id="count" class="note"></span></div>
+<div class="filters"><select id="repo" aria-label="来源仓库"></select><select id="type" aria-label="知识类型"></select><select id="platform" aria-label="硬件条件"></select><select id="citation" aria-label="证据引用"><option value="">全部引用状态</option><option value="yes">已列引用</option><option value="no">未列外部引用</option></select><button id="clear">重置筛选</button></div>
+<div id="items"></div><div class="flex pages"><span id="page"></span><button id="prev">← 上一页</button><button id="next">下一页 →</button></div>
+</section>
+<section id="topics" hidden></section><section id="quality" hidden></section><section id="sync" hidden></section>
+<footer>社区项目 · 非昇腾官方站点　/　仅索引公开元数据，内容、版本和贡献由各源仓管理。<a href="#sync">查看来源与许可 ↗</a></footer>
+</main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
+<script src="app.js" defer></script></body></html>
