@@ -26,7 +26,7 @@ function draw(){
 }
 function cards(){
  $('numbers').innerHTML='<span><b>'+sources.length+'</b>个独立仓库</span><i></i><span><b>'+num(all.length)+'</b>条索引</span><i></i><span><b>'+all.filter(r=>r.c).length+'</b>条明确案例</span>';
- $('time').textContent='最近检查 '+time(Math.max(...sources.map(s=>Date.parse(s.checked))))+' 北京时间 · 计划每 15 分钟同步';
+ $('time').textContent='源仓最近检查 '+time(Math.max(...sources.map(s=>Date.parse(s.checked))))+' · 计划每 15 分钟同步';
  $('sources').innerHTML=sources.map(s=>{
   const groups=Object.entries(s.types).sort((a,b)=>b[1]-a[1]),parts=groups.slice(0,groups.length>3?2:3);
   if(groups.length>3)parts.push(['其他',groups.slice(2).reduce((sum,v)=>sum+v[1],0)]);
@@ -88,17 +88,38 @@ function route(){
 }
 function goIndex(){history.replaceState(null,'',location.pathname+location.search);route();filter()}
 function error(msg){$('message').textContent=msg}
-async function request(path){
- const res=await fetch('data/'+path,{cache:'no-store'});if(!res.ok)throw Error(res.status);return res;
+async function request(path,signal){
+ const res=await fetch('data/'+path,{cache:'no-store',signal});
+ if(!res.ok)throw Error('HTTP '+res.status);
+ return res;
 }
 async function update(manual=false){
- if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').textContent='检查中…';
+ if(busy)return;
+ busy=true;
+ const button=$('refresh'),controller=new AbortController(),{signal}=controller;
+ let timer,expired=false,success=false;
+ function deadline(ms){
+  clearTimeout(timer);
+  timer=setTimeout(()=>{expired=true;controller.abort()},ms);
+ }
+ button.disabled=true;
+ button.textContent='检查中…';
  try{
-  const next=(await (await request('manifest.json?m='+Math.floor(Date.now()/60000))).json()).sources;
-  const changed=next.some((s,i)=>s.digest!==sources[i]?.digest);
+  deadline(10000);
+  const stamp=manual?Date.now():Math.floor(Date.now()/60000);
+  const next=(await (await request('manifest.json?m='+stamp,signal)).json()).sources;
+  if(next.length!==3||!['ms','cann','ie'].every(key=>next.some(s=>s.key===key&&s.digest)))throw Error('incomplete manifest');
+  const changed=next.some((s,i)=>s.key!==sources[i]?.key||s.digest!==sources[i]?.digest);
   if(changed){
+   button.textContent='加载索引…';
+   deadline(25000);
    await Promise.all(next.map(async s=>{
-    const raw=await (await request(s.key+'.json?v='+s.digest)).arrayBuffer();
+    const cached=sources.find(old=>old.key===s.key&&old.digest===s.digest&&old.rows.length===s.total);
+    if(cached){
+     s.rows=cached.rows.map(r=>({...r,src:s}));
+     return;
+    }
+    const raw=await (await request(s.key+'.json?v='+s.digest,signal)).arrayBuffer();
     if(crypto.subtle){
      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),n=>n.toString(16).padStart(2,'0')).join('');
      if(hash!==s.digest)throw Error('version mismatch');
@@ -107,6 +128,7 @@ async function update(manual=false){
     if(s.rows.length!==s.total)throw Error('row count mismatch');
     for(const r of s.rows){r.src=s;r.match=normalize(r.t+' '+r.p.split('/').pop());r.search=normalize([r.t,r.p,r.i,r.k,...r.h].join(' '))}
    }));
+   signal.throwIfAborted();
    sources=next;
    all=sources.flatMap(s=>s.rows).sort((a,b)=>Number(b.c)-Number(a.c));
    topics=terms.map(label=>({label,by:Object.fromEntries(sources.map(s=>[s.key,s.rows.filter(r=>r.match.includes(normalize(label))).length]))})).filter(t=>Object.values(t.by).filter(Boolean).length>=2);
@@ -124,8 +146,18 @@ async function update(manual=false){
   if(changed)filter();
   else document.querySelectorAll('[data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===$('repo').value));
   error(sources.some(stale)?'部分源仓的索引未及时更新，当前展示保留的快照。请查看同步状态。':'');
- }catch(e){error('暂时无法获取完整索引，请稍后刷新。'+(all.length?'已保留上次成功结果。':''));console.error(e)}
- finally{busy=false;$('refresh').disabled=false;$('refresh').textContent=manual?'已检查 ↻':'↻ 刷新索引'}
+  $('lastRead').textContent='页面检查 '+time(Date.now()).split(' ').pop()+' · '+(changed?'已加载最新索引':'索引无变化')+'（北京时间）';
+  success=true;
+ }catch(e){
+  controller.abort();
+  error((expired?'刷新超时。':'索引加载失败。')+(all.length?'已保留上次成功结果。':'')+'可点击重试，页面也会在下一轮自动检查。');
+  console.warn(e);
+ }finally{
+  clearTimeout(timer);
+  busy=false;
+  button.disabled=false;
+  button.textContent=success?'↻ 刷新索引':'↻ 重试';
+ }
 }
 draw();route();update();
 $('refresh').onclick=()=>update(true);

@@ -19,7 +19,7 @@
 <input type="search" id="q" aria-label="搜索索引" placeholder="搜索案例、算子、模型或报错关键词…" maxlength="160" autocomplete="off"><button>检索</button></form></div>
 </div>
 <div id="message" role="status"></div>
-<div class="flex strip"><b>接入源仓</b><span class="note" id="time"></span><button id="refresh" title="检查已发布的新索引">↻ 刷新索引</button></div>
+<div class="flex strip"><b>接入源仓</b><span class="note" id="time"></span><span class="note" id="lastRead" role="status"></span><button id="refresh" title="检查已发布的新索引">↻ 刷新索引</button></div>
 <div id="sources" class="grid"></div>
 <section id="index" hidden>
 <div class="flex heading"><h2>条目浏览</h2><div class="tabs"><button data-mode="all">全部知识</button><button data-mode="case">明确案例</button><button data-mode="common">跨仓主题</button></div><span id="count" class="note"></span></div>
@@ -30,4 +30,4 @@
 <section id="topics" hidden></section><section id="quality" hidden></section><section id="sync" hidden></section>
 <footer>社区项目 · 非昇腾官方站点　/　仅索引公开元数据，内容、版本和贡献由各源仓管理。<a href="#sync">查看来源与许可 ↗</a></footer>
 </main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
-<script src="app.js?v=2" defer></script></body></html>
+<script src="app.js?v=3" defer></script></body></html>
