@@ -1,0 +1,4 @@
+project_id = "ascend-knowledge-hub"
+
+[functions.usage]
+verify_jwt = false

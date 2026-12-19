@@ -26,6 +26,14 @@ jobs:
       - run: python -m pip install PyYAML==6.0.3
       - run: python -m unittest discover -v
       - run: python sync.py
+      - name: Register indexed versions
+        env:
+          AKH_DATABASE_URL: ${{ secrets.AKH_DATABASE_URL }}
+        run: |
+          if [ -n "$AKH_DATABASE_URL" ]; then
+            python -m pip install 'psycopg[binary]==3.3.10'
+            python catalog.py
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

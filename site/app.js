@@ -39,7 +39,7 @@ function score(s,label,val){
 }
 function delta(s){
  if(!s.delta)return '<p>首次收录 · 等待上游下一次提交</p>';
- return '<p>与 '+safe(s.prior.slice(0,8))+' 相比，索引新增 '+s.delta.added+' 条，元数据更新 '+s.delta.updated+' 条，移除 '+s.delta.removed+' 条。</p>';
+ return '<p>与 '+safe(s.prior.slice(0,8))+' 相比，索引新增 '+s.delta.added+' 条，索引更新 '+s.delta.updated+' 条，移除 '+s.delta.removed+' 条。</p>';
 }
 function panels(){
  $('topics').innerHTML='<h2>跨仓主题</h2><p>在标题和文件名中匹配规范化关键词，展示至少两个仓库共有的主题。点击查看各仓对应条目。关联仅是检索线索，不代表实现等价。</p><div class="grid panel">'+topics.map(t=>'<button class="topic"><h3>'+safe(t.label)+'</h3>'+sources.filter(s=>t.by[s.key]).map(s=>'<span class="badge" style="--color:'+colors[s.key]+'">'+symbols[s.key]+' · '+t.by[s.key]+'</span>').join('')+'</button>').join('')+'</div>';
@@ -73,16 +73,19 @@ function render(){
  const visible=filtered.slice((page-1)*pageSize,page*pageSize);
  $('items').innerHTML=visible.map(r=>'<div class="entry"><button>'+safe(r.t)+'<small>'+safe(r.h.slice(0,2).join(' · ')||r.p.split('/').slice(1,-1).join(' / '))+'</small></button>'+badge(r.src)+'<span class="note">'+safe((r.c?'案例':names[r.k]||r.k)+(r.l?' · '+r.l:''))+'</span><span class="note evidence">'+(r.ref?'已列引用':'未列引用')+'</span>'+out(link(r),'↗','external')+'</div>').join('')||($('repo').value==='ie'&&mode==='case'?'<div class="empty">MindIE 按知识单元分级。请切换到“全部知识”查看该仓条目。</div>':'<div class="empty">没有符合条件的条目。试试重置筛选或缩短关键词。</div>');
  document.querySelectorAll('.entry button').forEach((b,i)=>b.onclick=()=>openItem(visible[i]));
- document.querySelectorAll('.external').forEach(a=>a.title='打开源仓文件');
+ $('items').querySelectorAll('.external').forEach((a,i)=>{a.title='打开源仓文件';a.onclick=()=>emit(visible[i],'source_clicked',crypto.randomUUID())});
  $('page').textContent=page+' / '+num(n)+' 页';$('prev').disabled=page===1;$('next').disabled=page===n;
 }
 function openItem(r){
  const matches=sources.filter(s=>s!==r.src).map(s=>s.rows.map(a=>[a,a.terms.filter(t=>r.terms.includes(t))]).filter(a=>a[1].length).sort((a,b)=>b[1].length-a[1].length).slice(0,3)).flat();
  $('detail').innerHTML=badge(r.src)+'<h2>'+safe(r.t)+'</h2><p>'+safe([r.k,r.l,r.s,r.e,...r.h].filter(Boolean).join(' · '))+'</p><p>'+safe(r.p)+'</p>'+out(link(r),'打开源仓原文 ↗','primary')+'<div class="panel"><h3>其他仓库的相关条目</h3>'+ (matches.map(([a,t])=>out(link(a),symbols[a.src.key]+' · '+a.t+' ↗','related')+'<small>共同主题　'+safe(t.join('、'))+'</small>').join('')||'<p>当前词表未找到跨仓关联。</p>')+'</div>';
+ trackDetail(r,matches);
  $('modal').showModal();$('modal').scrollTop=0;
 }
 function route(){
- const id=['topics','quality','sync'].includes(location.hash.slice(1))?location.hash.slice(1):'index';
+ const tab=location.hash.slice(1).split('/')[0];
+ const id=['topics','quality','sync','usage','rsi'].includes(tab)?tab:'index';
+ showReports(id);
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
 }
@@ -143,6 +146,7 @@ async function update(manual=false){
   const info=sources.find(s=>s.key==='ie');
   $('levels').textContent=info.levels?'全仓分级　'+Object.entries(info.levels).sort().map(([k,n])=>k+' '+num(n)).join(' · ')+'　另有 '+num(info.evidence_files)+' 份证据文件，未计入总数':'';
   cards();panels();route();
+  if(changed&&location.hash.startsWith('#rsi/'))showReports('rsi',true);
   if(changed)filter();
   else document.querySelectorAll('[data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===$('repo').value));
   error(sources.some(stale)?'部分源仓的索引未及时更新，当前展示保留的快照。请查看同步状态。':'');
@@ -159,7 +163,7 @@ async function update(manual=false){
   button.textContent=success?'↻ 刷新索引':'↻ 重试';
  }
 }
-draw();route();update();
+startUsage();draw();route();update();
 $('refresh').onclick=()=>update(true);
 setInterval(()=>{if(!document.hidden)update()},60000);
 $('search').onsubmit=e=>{e.preventDefault();goIndex();$('index').scrollIntoView({behavior:'smooth'})};

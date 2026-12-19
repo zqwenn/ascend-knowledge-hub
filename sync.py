@@ -76,7 +76,13 @@ def scan(key, repo, ref):
                 if not entry.isfile() or not path.endswith(".md") or Path(path).name.lower() in ("index.md", "_template.md", "readme.md"):
                     continue
                 try:
-                    row = parse(key, path, archive.extractfile(entry).read(524288))
+                    raw = archive.extractfile(entry).read()
+                    row = parse(key, path, raw[:524288])
+                    identity = path if key == "cann" else row["i"]
+                    if not identity:
+                        raise ValueError("missing card identity")
+                    row["uid"] = hashlib.sha256((key + ":" + identity).encode()).hexdigest()
+                    row["version"] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
                     if key == "ie":
                         if row["i"] in ids:
                             raise ValueError("duplicate MindIE id")
@@ -91,7 +97,7 @@ def scan(key, repo, ref):
         raise ValueError("no valid cards or schema drift")
     rows.sort(key=lambda r: (not r["c"], r["p"]))
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
-    info = {"key": key, "name": name, "url": url, "folder": folder, "sha": sha, "date": date,
+    info = {"format": 2, "key": key, "name": name, "url": url, "folder": folder, "sha": sha, "date": date,
             "total": len(rows), "cases": sum(r["c"] for r in rows), "skipped": skipped,
             "types": dict(collections.Counter(r["k"] for r in rows)), "digest": hashlib.sha256(data).hexdigest()}
     if key == "ie":
@@ -111,7 +117,7 @@ def fetch(name):
 
 
 def compatible(key, record):
-    return (record.get("url"), record.get("folder")) == SOURCES[key][1:3]
+    return record.get("format") == 2 and (record.get("url"), record.get("folder")) == SOURCES[key][1:3]
 
 
 def restore(key, old):

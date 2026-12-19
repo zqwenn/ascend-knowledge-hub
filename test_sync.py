@@ -27,7 +27,7 @@ class IndexTest(unittest.TestCase):
 
     def test_mindie_scope(self):
         self.assertEqual(sync.SOURCES["ie"][2], "corpora/nodes")
-        narrow = b'{"sources":[{"key":"ie","url":"https://github.com/mindie-agent/mindie-agent","folder":"corpora/nodes/infer-core","sha":"abc"}]}'
+        narrow = b'{"sources":[{"key":"ie","format":2,"url":"https://github.com/mindie-agent/mindie-agent","folder":"corpora/nodes/infer-core","sha":"abc"}]}'
         with patch("sync.fetch", return_value=narrow):
             with self.assertRaisesRegex(ValueError, "scope"):
                 sync.restore("ie", {"sha": "abc"})
@@ -42,7 +42,7 @@ class IndexTest(unittest.TestCase):
             sync.parse("cann", "p", b"# Note")
 
     def test_reject_torn_snapshot(self):
-        manifest = b'{"sources":[{"key":"ms","url":"https://gitcode.com/Ascend/MindSpeed-Agent","folder":"knowledge/cases","digest":"invalid"}]}'
+        manifest = b'{"sources":[{"key":"ms","format":2,"url":"https://gitcode.com/Ascend/MindSpeed-Agent","folder":"knowledge/cases","digest":"invalid"}]}'
         with patch("sync.fetch", side_effect=[manifest, b"[]", b"license"]):
             with self.assertRaises(ValueError):
                 sync.restore("ms", None)

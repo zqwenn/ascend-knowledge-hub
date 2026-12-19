@@ -1,0 +1,52 @@
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const digest = /^[a-f0-9]{64}$/;
+const kinds = ['retrieved','opened','source_clicked','adopted','verified','rejected','inconclusive','feedback'];
+const reasons = ['helpful','incorrect','outdated','unclear','incompatible'];
+function valid(e) {
+  return e && Object.keys(e).every(k=>['id','session','card','version','channel','kind','reason'].includes(k))
+    && [e.id,e.session].every(x=>typeof x==='string' && uuid.test(x))
+    && [e.card,e.version].every(x=>typeof x==='string' && digest.test(x))
+    && ['ms','cann','ie','web'].includes(e.channel) && kinds.includes(e.kind)
+    && (e.kind==='feedback'?reasons.includes(e.reason):e.reason===undefined);
+}
+
+export async function handle(req, rpc) {
+  const headers = {
+    'access-control-allow-origin':'https://zqwenn.github.io',
+    'access-control-allow-methods':'GET,POST,OPTIONS',
+    'access-control-allow-headers':'content-type',
+    'cache-control':'no-store'
+  };
+  const reply=(value,status=200)=>Response.json(value,{headers,status});
+  if(req.method==='OPTIONS')return new Response(null,{headers,status:204});
+  const path=new URL(req.url).pathname.replace(/^.*\/v1\/(?:usage\/v1\/)?/,'');
+  try {
+    if(req.method==='GET'){
+      const match=/^cards\/([a-f0-9]{64})\/stats$/.exec(path);
+      const report=match?'card/'+match[1]:/^stats\/(overview|cards|rsi|unused)$/.exec(path)?.[1];
+      if(!report)return reply({},404);
+      return reply(await rpc('akh_read',{report}));
+    }
+    if(req.method!=='POST'||!['events/batch','feedback'].includes(path))return reply({},404);
+    if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({},415);
+    let text='';
+    if(!req.body)return reply({},400);
+    for await(const part of req.body.pipeThrough(new TextDecoderStream())){
+      text+=part;
+      if(text.length>24000)return reply({},413);
+    }
+    let body;
+    try{body=JSON.parse(text)}catch{return reply({},400)}
+    if(!body||Object.keys(body).some(k=>!['client','events'].includes(k))||
+      typeof body.client!=='string'||!uuid.test(body.client)||!Array.isArray(body.events)||
+      !body.events.length||body.events.length>50||!body.events.every(valid)||
+      (path==='feedback'&&body.events.some(e=>e.kind!=='feedback')))return reply({},400);
+    const count=await rpc('akh_write',{actor:body.client,events:body.events});
+    if(count<0){console.warn('usage rate limit');return reply({},429)}
+    return reply({accepted:count});
+  } catch(err) {
+    if(err?.status===400)return reply({},400);
+    console.warn('usage backend unavailable');
+    return reply({},503);
+  }
+}
