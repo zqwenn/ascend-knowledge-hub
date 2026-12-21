@@ -84,8 +84,8 @@ function openItem(r){
 }
 function route(){
  const tab=location.hash.slice(1).split('/')[0];
- const id=['topics','quality','sync','usage','rsi'].includes(tab)?tab:'index';
- showReports(id);
+ const id=['topics','quality','sync','usage','rsi','lifecycle'].includes(tab)?tab:'index';
+ showReports(id);flow(id);
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
 }

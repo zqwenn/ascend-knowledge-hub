@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="联合检索 MindSpeed-Agent、CANNBot Knowledge 和 MindIE 推理工程知识，查看跨仓关联、证据覆盖和同步状态。">
 <title>Ascend Knowledge Hub · 昇腾知识索引</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=4">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
 </head><body>
 <header><div class="wrap flex"><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Ascend Knowledge Hub</a>
-<nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a><a href="#usage">使用统计</a><a href="#rsi">案例演进</a></nav>
+<nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a><a href="#usage">使用统计</a><a href="#rsi">案例演进</a><a href="#lifecycle">贡献追踪</a></nav>
 <a class="gh" href="https://github.com/zqwenn/ascend-knowledge-hub" target="_blank" rel="noopener">GitHub ↗</a></div></header>
 <main class="wrap">
 <div class="banner">
@@ -34,10 +34,14 @@
 <div class="privacy"><label><input type="checkbox" id="optin"> 自愿分享此浏览器的案例使用情况</label>
 <p>开启后向 Supabase 新加坡区域发送随机客户端和会话标识、卡片及版本标识、打开详情、跳转、采纳和主动反馈事件。不会发送搜索内容或本地路径。原始事件保留 90 天，汇总长期保留。取消勾选即停止后续上报并清除本地标识。<a class="link" href="https://github.com/zqwenn/ascend-knowledge-hub/blob/main/USAGE.md" target="_blank" rel="noopener">查看 Agent 接入说明 ↗</a></p><span id="notice" role="status"></span></div>
 <article></article></section>
-<section id="rsi" hidden><div class="flex"><h2>案例演进</h2><button class="link">刷新建议 ↻</button><span class="note" role="status"></span></div>
+<section id="rsi" hidden><div class="flex"><h2>案例演进</h2><a class="link" href="#lifecycle">查看贡献进度 →</a><button class="link">刷新建议 ↻</button><span class="note" role="status"></span></div>
 <p>依据近 90 天的自愿上报数据提供建议，由源仓审核。成功率只计明确通过与失败。可在条目详情中查看各版本统计。</p>
 <details><summary>查看评估条件</summary><p>明确验证至少 20 次且成功率低于 60% 时建议修订。召回至少 100 次且采纳率低于 10% 时建议检查匹配。连续 90 个完整采集日无使用时建议复核。新版明确验证至少 30 次且成功率比前版提高至少 10 个百分点时建议开展晋级回归。</p></details>
 <article></article></section>
+<section id="lifecycle" hidden>
+<div class="lc-head"><h1>案例卡生命周期</h1><button id="lcReload" class="link">↻ 刷新进度</button></div>
+<div class="lc-controls"><select id="lcSelect" aria-label="选择贡献"></select><span id="lcStatus" class="note" role="status"></span></div>
+<div id="lcTabs"></div><div id="lcBody"></div></section>
 <footer>社区项目 · 非昇腾官方站点　/　仅索引公开元数据，内容、版本和贡献由各源仓管理。<a href="#sync">查看来源与许可 ↗</a></footer>
 </main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
-<script src="usage.js?v=1" defer></script><script src="app.js?v=4" defer></script></body></html>
+<script src="usage.js?v=1" defer></script><script src="lifecycle.js?v=1" defer></script><script src="app.js?v=5" defer></script></body></html>

@@ -130,6 +130,28 @@ def gitcode(path, body=None):
         return json.load(r)
 
 
+def track(stage, repo, *, text=None, previous=None, number=None):
+    entry={"repo":repo,"stage":stage}
+    if number is not None:
+        entry["number"]=number
+    else:
+        path,content=text
+        meta=yaml.safe_load(content.split("\n---\n",1)[0][4:])
+        identity=path if repo=="cann" else meta["id"]
+        entry["card"]=hashlib.sha256((repo+":"+identity).encode()).hexdigest()
+        entry["version"]=hashlib.sha256(content.replace("\r\n","\n").encode()).hexdigest()
+        if previous:
+            entry["previous"]=previous
+    request=Request("https://szoylewabiewzzkixpea.supabase.co/functions/v1/usage/v1/lifecycle",
+                    data=json.dumps(entry).encode(),headers={"Content-Type":"application/json"})
+    try:
+        with build_opener(NoRedirect).open(request, timeout=8) as r:
+            if r.status!=202:
+                raise ValueError("tracking unavailable")
+    except (OSError,ValueError):
+        print("Hub tracking unavailable. Retry with preview or status --track.",file=sys.stderr)
+
+
 def submit(args, candidate):
     repo, target = args.repo, args.target
     host, upstream, _ = REPOS[target]
@@ -182,8 +204,10 @@ def submit(args, candidate):
     if host=="github.com":
         prs=json.loads(git_cli(repo,"pr","list","-R",upstream,"--head",branch,"--json","url,headRefOid"))
         existing=next((p["url"] for p in prs if p["headRefOid"]==head),None)
-        print(existing or git_cli(repo,"pr","create","-R",upstream,"--head",owner+":"+branch,
-                                   "--base",args.base,"--title",args.title,"--body-file",str(args.body.resolve())))
+        link=existing or git_cli(repo,"pr","create","-R",upstream,"--head",owner+":"+branch,
+                                   "--base",args.base,"--title",args.title,"--body-file",str(args.body.resolve()))
+        print(link)
+        number=int(link.rstrip("/").split("/")[-1])
     else:
         path="repos/"+upstream+"/pulls"
         opened=gitcode(path+"?state=open&per_page=100")
@@ -193,6 +217,10 @@ def submit(args, candidate):
         latest=gitcode(path+"/"+str(pr["number"]))
         require(latest["head"]["sha"]==head and latest["base"]["ref"]==args.base,"PR head/base mismatch")
         print(latest["html_url"],latest["state"])
+        number=int(latest["number"])
+    if args.track:
+        track("submitted",target,number=number)
+        print(f"https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/{target}/{number}")
 
 
 def git_cli(repo,*args):
@@ -228,6 +256,8 @@ def main():
             cmd.add_argument("--base",required=True)
             cmd.add_argument("--include",action="append",default=[])
             cmd.add_argument("--publish",metavar="REVIEWED_SHA")
+    for command in ("draft","preview","pr","status"):
+        sub.choices[command].add_argument("--track",action="store_true",help="register opaque lifecycle metadata with Hub")
     args=parser.parse_args()
     if args.mode=="draft":
         command=[sys.executable,"core/knowledge/generate_case.py","generate" if args.proposal else "prepare",
@@ -242,6 +272,8 @@ def main():
             inspect_card(text,"ms",f"knowledge/cases/{args.area}/{proposal['id']}.md",read_index(args.index))
         with args.output.open("xb") as f:
             f.write(raw)
+        if args.proposal and args.track:
+            track("prepared","ms",text=(None,text))
         return
     rows=list(read_index(args.index))
     if args.mode=="status":
@@ -250,6 +282,9 @@ def main():
         name=f"repos/{project}/pulls/{args.number}"
         pr=gitcode(name) if host=="gitcode.com" else json.loads(git_cli(Path.cwd(),"api",name))
         card=next((r for key,r in rows if key==args.target and r["p"]==args.path),None)
+        if args.track:
+            track("submitted",args.target,number=args.number)
+            print(f"https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/{args.target}/{args.number}",file=sys.stderr)
         print(json.dumps(dict(url=pr["html_url"],state=pr["state"],head=pr["head"]["sha"],
                               base=pr["base"]["ref"],merged_at=pr.get("merged_at"),
                               indexed_version=card["version"] if card else None)))
@@ -264,6 +299,8 @@ def main():
         return
     text=args.candidate.read_text(encoding="utf-8-sig")
     inspect_card(text,args.target,args.path,rows,args.previous)
+    if args.track and (args.mode=="preview" or args.publish):
+        track("checked",args.target,text=(args.path,text),previous=args.previous)
     if args.mode=="pr":
         submit(args,text)
     else:

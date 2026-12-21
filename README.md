@@ -53,3 +53,15 @@ python -m http.server 8080 --directory site
 与上次成功索引的提交按路径比较，记录新增、移除和索引字段发生变化的条目数。纯正文变化也会改变内容摘要并计入版本更新。重命名按移除和新增计。第一次成功接入无对照版本。
 
 已开放 GitHub repository_dispatch 事件 `upstream-changed`。有 Hub 授权的上游维护者可从自己的发布流程发出事件，提前触发检查。事件体不提供仓库地址或执行指令，Hub 始终只读取配置的三个仓库。默认使用定时轮询，无须向上游写入任何内容。
+
+## 贡献追踪
+
+[查看 RMSNorm #170 真实审核记录](https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/ms/170) · [隔离库模拟回放](https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/ms/170/replay)
+
+向 Skill 明确提出“登记贡献并跟踪审核”即可使用可选的 `--track`。对于已经发布的 PR，可单独登记。
+
+```sh
+python skills/contribute-case/scripts/contribute.py status ms 170 knowledge/cases/ops/case-rmsnorm-dot-cpu.md --track
+```
+
+[数据来源、权限与复现方法](USAGE.md#贡献生命周期)

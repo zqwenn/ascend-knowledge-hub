@@ -28,6 +28,20 @@ ROW = dict(i="case-cpu", p=DEST, version="v1", t="RMSNorm baseline")
 
 
 class Contributions(unittest.TestCase):
+    def test_tracking_minimal_fields(self):
+        with patch.object(c, "build_opener") as opener:
+            send = opener.return_value.open
+            send.return_value.__enter__.return_value.status = 202
+            c.track("prepared","ms",text=("private-path",MS))
+            entry=json.loads(send.call_args.args[0].data)
+            self.assertEqual(set(entry),{"repo","stage","card","version"})
+            self.assertEqual(entry["version"],hashlib.sha256(MS.encode()).hexdigest())
+            c.track("submitted","ms",number=170)
+            self.assertEqual(json.loads(send.call_args.args[0].data),
+                             {"repo":"ms","stage":"submitted","number":170})
+            send.side_effect=TimeoutError()
+            c.track("submitted","ms",number=170)
+
     def test_creates_and_revisions(self):
         c.inspect_card(MS, "ms", DEST, [])
         c.inspect_card(MS, "ms", DEST, [("ms", ROW)], "v1")

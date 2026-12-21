@@ -75,3 +75,12 @@ python check_refresh.py
 ```
 
 数据库验收在事务中运行并回滚。浏览器测试拦截统计 HTTP 请求。禁止将测试数据发往正式服务。
+
+## 贡献生命周期
+
+按顺序执行迁移，部署 usage 函数。目录同步角色 akh_catalog 通过 hub.pending_reviews 和 hub.save_review 读写审核快照。Actions 按 15 分钟计划同步，可手工运行。页面每分钟读取缓存的公开结果，刷新按钮不会触发上游请求。限流或网络失败时保留现场，标记同步延迟。短于轮询间隔的中间提交可能遗漏。
+
+- POST /v1/lifecycle 只接收 prepared、checked 的摘要或 submitted 的仓库代号与编号。自报时间仅供参考，不证明质量合格。匿名客户端不得写入审核结果。未关联的草稿登记在 30 天后清理。
+- lifecycle.py 从固定的三个公开源仓核对 PR、提交、卡片摘要与审核元数据。GitCode 文档门禁仅识别当前提交时间之后的指定机器人通知，GitHub 显示审核计数。页面展示最近 200 条候选记录。PR 合入且索引命中相同卡片和版本后关联统计，保留历史版本。改写合入导致摘要不符时需人工复核。
+- GET /v1/stats/lifecycle 返回已核对记录。统计复用既有 90 天窗口、5 客户端门槛与 RSI 规则。贡献登记不会产生使用事件。hub.lifecycle_signals 保留达到公开门槛和触发建议的时间。修订时沿用同一卡片标识，下一版按实际收录顺序比较。
+- 复现 #170 需要空白的本地 akh_test 库和与 check_usage.py 相同的角色及 psycopg 环境。设置 PGHOST=127.0.0.1、PGDATABASE=akh_test 及本地凭据，运行 `python check_lifecycle.py`。输入为 fixtures 中两次公开快照。假设每次修订都单独合入，用合成事件验证版本关联和建议后回滚。输出应与 site/rmsnorm-replay.json 相同。测试拒绝远端数据库。

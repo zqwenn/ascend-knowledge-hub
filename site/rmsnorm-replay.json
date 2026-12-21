@@ -1,0 +1,32 @@
+{
+  "mode": "simulation",
+  "repo": "ms",
+  "number": 170,
+  "card": "2045e8cb0c1aee74f1432e192499a67b05aa4f86f378ca85f3d10f71f6a7fc44",
+  "results": [
+    {
+      "version": "b62d0d51bc600a8a828b988a2d3abf21e352a61e51314ca646140cfd24f465c9",
+      "advice": "revise",
+      "devices": 5,
+      "retrieved": 20,
+      "opened": 20,
+      "adopted": 20,
+      "tested": 20,
+      "verified": 4,
+      "rejected": 16,
+      "success": 0.2
+    },
+    {
+      "version": "9882674ce3e7f09d498434e798267a09b242e94afc9258d53d4fa3fbb30cf077",
+      "advice": "regress",
+      "devices": 5,
+      "retrieved": 30,
+      "opened": 30,
+      "adopted": 30,
+      "tested": 30,
+      "verified": 30,
+      "rejected": 0,
+      "success": 1.0
+    }
+  ]
+}

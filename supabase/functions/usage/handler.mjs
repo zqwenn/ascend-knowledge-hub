@@ -22,12 +22,13 @@ export async function handle(req, rpc) {
   const path=new URL(req.url).pathname.replace(/^.*\/v1\/(?:usage\/v1\/)?/,'');
   try {
     if(req.method==='GET'){
+      if(path==='stats/lifecycle')return reply(await rpc('akh_timeline',{}));
       const match=/^cards\/([a-f0-9]{64})\/stats$/.exec(path);
       const report=match?'card/'+match[1]:/^stats\/(overview|cards|rsi|unused)$/.exec(path)?.[1];
       if(!report)return reply({},404);
       return reply(await rpc('akh_read',{report}));
     }
-    if(req.method!=='POST'||!['events/batch','feedback'].includes(path))return reply({},404);
+    if(req.method!=='POST'||!['events/batch','feedback','lifecycle'].includes(path))return reply({},404);
     if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({},415);
     let text='';
     if(!req.body)return reply({},400);
@@ -37,6 +38,19 @@ export async function handle(req, rpc) {
     }
     let body;
     try{body=JSON.parse(text)}catch{return reply({},400)}
+    if(path==='lifecycle'){
+      if(!body||!['ms','ie','cann'].includes(body.repo))return reply({},400);
+      const submitted=body.stage==='submitted';
+      const fields=submitted?['repo','stage','number']:['repo','stage','card','version','previous'];
+      const hex=x=>typeof x==='string'&&digest.test(x);
+      if(Object.keys(body).some(k=>!fields.includes(k)))return reply({},400);
+      if(submitted){
+        if(!Number.isSafeInteger(body.number)||body.number<1||body.number>2147483647)return reply({},400);
+      }else if(!['prepared','checked'].includes(body.stage)||!hex(body.card)||!hex(body.version)||
+               ('previous' in body&&!hex(body.previous)))return reply({},400);
+      if(!await rpc('akh_track',{entry:body}))return reply({},429);
+      return reply({queued:true},202);
+    }
     if(!body||Object.keys(body).some(k=>!['client','events'].includes(k))||
       typeof body.client!=='string'||!uuid.test(body.client)||!Array.isArray(body.events)||
       !body.events.length||body.events.length>50||!body.events.every(valid)||

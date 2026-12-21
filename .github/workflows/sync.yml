@@ -34,6 +34,16 @@ jobs:
             python -m pip install 'psycopg[binary]==3.3.10'
             python catalog.py
           fi
+      - name: Check public contribution reviews
+        timeout-minutes: 4
+        continue-on-error: true
+        env:
+          AKH_DATABASE_URL: ${{ secrets.AKH_DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$AKH_DATABASE_URL" ]; then
+            python lifecycle.py
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -1,0 +1,25 @@
+{
+  "repo": "ms",
+  "number": 170,
+  "state": "open",
+  "head": "641b4102c924bed5607cbc43afe230691e663e8c",
+  "opened": "2026-12-21T19:29:58+08:00",
+  "updated": "2026-12-21T19:35:35+08:00",
+  "merged": null,
+  "closed": null,
+  "approvals": 0,
+  "comments": 8,
+  "suggestions": 2,
+  "gate": "markdownlint_failed",
+  "gate_at": "2026-12-21T19:35:31+08:00",
+  "cards": [
+    {
+      "card": "2045e8cb0c1aee74f1432e192499a67b05aa4f86f378ca85f3d10f71f6a7fc44",
+      "version": "b62d0d51bc600a8a828b988a2d3abf21e352a61e51314ca646140cfd24f465c9",
+      "path": "knowledge/cases/ops/case-rmsnorm-dot-cpu.md",
+      "title": "NumPy RMSNorm 前向在新输出上原地乘权重，减少一次大数组分配",
+      "evidence": "single_observation",
+      "observations": 4
+    }
+  ]
+}
