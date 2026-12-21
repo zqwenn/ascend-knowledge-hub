@@ -10,6 +10,14 @@
 | [CANNBot Knowledge](https://gitcode.com/cann/cannbot-knowledge) · `knowledge` | 路径位于 cases 子目录，或类型为 Case Study。API、Runbook 和优化指南不自动归为案例 |
 | [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes` | 递归索引所有领域的 mindie-graded-unit/1，按 ID 去重，按原类型和层级展示。corpora/evidence 下的 JSON 文件单独计数，不计入知识单元或明确案例 |
 
+## 从当前会话贡献案例
+
+[contribute-case Skill](skills/contribute-case/SKILL.md) 支持 MindSpeed-Agent、CANNBot Knowledge 和 MindIE Agent。将整个 `skills/contribute-case` 目录放到 Codex 技能目录，或直接指定该 SKILL.md 的路径。依赖 Python 3.11+、PyYAML、Git，发布需要相应的 GitCode 或 GitHub 身份。
+
+> 使用 $contribute-case，从刚才的 RMSNorm 实验中提取一条可复现的结论。核对原始样本、查重和脱敏后，先给我看草稿。
+
+追加“提交到对应源仓并返回 PR 链接”即可授权发布。卡片由源仓审核，合入后按索引周期收录。MindSpeed 新卡使用上游生成器，其他格式由 Agent 依照源仓模板编写。查重按关键词筛选后由 Agent 核对语义。Skill 不需要开启使用统计。
+
 ## 自愿参与使用统计
 
 [使用统计](https://zqwenn.github.io/ascend-knowledge-hub/#usage) · [案例演进](https://zqwenn.github.io/ascend-knowledge-hub/#rsi) · [Agent 接入、数据库与验收](USAGE.md)

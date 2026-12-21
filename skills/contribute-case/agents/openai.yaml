@@ -1,0 +1,4 @@
+interface:
+  display_name: "贡献案例 · Ascend Knowledge Hub"
+  short_description: "从上下文提炼案例，跨仓查重、脱敏并向匹配的源仓提交 PR"
+  default_prompt: "使用 $contribute-case 从本次会话提炼案例，核对证据并生成贡献预览。"

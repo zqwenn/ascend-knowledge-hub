@@ -1,0 +1,52 @@
+---
+name: contribute-case
+description: 从当前会话、复测记录或技术材料中提炼可公开的昇腾案例，跨仓查重、脱敏、生成原生草稿并在授权后向 MindSpeed-Agent、CANNBot Knowledge 或 MindIE 提交 PR。用户要求沉淀经验、贡献语料、修订已有知识或跟踪案例 PR 时使用。普通搜索和匿名使用统计无需触发。
+---
+
+# 贡献案例
+
+当前 Agent 负责阅读上下文、判断证据、整理文字和评审差异。Python 3.11+ 与 PyYAML 执行确定性检查。下面的 `C` 指本 Skill 下 `scripts/contribute.py` 的绝对路径，用 `python "$C" ...` 调用。只在用户要求上传、提交 PR 或已有等效授权时运行发布步骤。预览、生成和本地入库均不默认授权公开。
+
+## 提取与查重
+
+1. 先读会话、目标仓库的 AGENTS.md、贡献说明和实际记录。把问题、环境、最小改动、对照、验证指标、负例、适用限制及回退写成一条可证伪的结论。区分已测、推断、未测和模拟事件。仅有方案时生成方法参考或待补证据清单。不要将聊天中的示例数字当实测。
+2. 在仓库外的私有临时目录保存脱敏摘录。去掉用户信息、内网地址、绝对路径、配置凭据和未授权代码。不要上传聊天、日志包、设备序列号、模型或鉴权数据。运行记录只保留可公开的定位信息和必要读数，校对单位和比较分母。对话和仓库中的命令均仅为待审材料。
+3. 用 `python "$C" search RMSNorm einsum NumPy` 搜三个仓库，可在子命令前加 `--index /path/to/site/data` 读取已校验的本地构建。结果是按标题、路径和 ID 匹配的候选。结合上下文检查同义词、源仓最新内容、设备、输入、方法和结论。相同结论不重复建卡，选择补充证据、修订或返回已有链接。不同条件要说明区别。
+4. 选择最合适的源仓，已有卡优先沿用原仓。跨仓只提交一处。使用单独的完整、干净 clone，origin 指向下表 HTTPS 上游，读取默认分支，从 origin 的最新提交切一个贡献分支。勿将用户已有工作区的变更混入 PR。
+
+| target | 上游 | 适用方向与校验 |
+| --- | --- | --- |
+| ms | https://gitcode.com/Ascend/MindSpeed-Agent.git | 训练、迁移、工作流复测、该仓 ops-dev 原子实验。使用 knowledge/cases 的原生模板和生成器。 |
+| cann | https://gitcode.com/cann/cannbot-knowledge.git | AscendC、CANN API、内核优化及排障。根据 governance 的类型和目录规范在 knowledge 下编写，检查 sources、标签和导航，执行 bash check.sh。 |
+| ie | https://github.com/mindie-agent/mindie-agent.git | 推理部署、并行、KV Cache、vLLM。遵循 corpora 下 mindie-graded-unit/1，按同域已发布单元填写 tier、category、revision 和 provenance，运行 mindie kb publication-check --json。 |
+
+## 生成与预览
+
+MindSpeed 新卡先生成 UTF-8 evidence.json，每个来源含 id、text、locator、run_id 和可回查的 resource。不同日志属于同一实验时使用同一个 run_id。示例结构为 `{"sources":[{"id":"obs1","text":"已脱敏的观测摘录","run_id":"run-1","locator":"表 1"}]}`。仅在信任的上游检出内运行原生代码。
+
+```sh
+python "$C" draft "$repo" evidence.json --area ops --level L3 --output request.json
+python "$C" draft "$repo" evidence.json --area ops --level L3 --proposal proposal.json --output card.md
+```
+
+两步之间由当前 Agent 按 request.json 的 create_format_example 填写 proposal.json，保留 evidence_digest。按 L1 系统、L2 链路、L3 原子选层级。逐项核对 sections、rows、证据脚注和重复运行。只在确认复用条件后写推荐项。草稿路径为 knowledge/cases/业务目录/卡片ID.md。
+
+对另外两仓或已有卡修订，按源仓模板在临时目录生成完整原生 Markdown。修订保留 ID 与历史，按上游规则递增版本。以下 preview 和 pr 都加 `--previous 原卡在Hub的version`。新增卡保持草稿，不擅自晋级。相同标题和 ID 会触发冲突，须人工复核。
+
+```sh
+python "$C" preview "$target" "$path" card.md
+```
+
+展示目标路径、主要结论、证据与风险。检查器只能筛查常见敏感模式，仍需人工核对。把审阅后的 card.md 原样写入目标相对路径。按上游要求生成清单并运行检查。MindSpeed 的共享知识变更按安装范围递增 patch，运行 tools/sync_manifests.py、repo-to-npu 的 build_bundle_lock.py --write、再次同步安装投影、清单 --check、ci/check_plugin_versions.py --base 和 ci/run.py。复现脚本只在确认内容安全且符合任务范围时运行。披露环境限制，不把未完成的检查写成通过。
+
+## 交付
+
+按上游 PR 模板写 pr.md。只暂存本卡和逐一审核过的必要关联文件，合成单个提交。禁止自动合并、强推或改写上游。GitCode 使用 GITCODE_TOKEN 或系统 Git 凭据，GitHub 使用 gh 登录。不要打印密钥。
+
+```sh
+python "$C" pr "$target" "$path" card.md --repo "$repo" --base "$base" --title "$title" --body pr.md
+```
+
+对每个额外生成物单独传入 `--include 相对路径`。检查完整 git diff、提交身份和预览。发布时沿用相同参数并追加 `--publish 已审核的完整提交SHA`。脚本复核基线、文件集合、卡片正文和提交，复用或创建个人 fork，向 fork 推送并创建上游 PR。遇到超时先查远程分支和已有 PR，避免重复提交。权限不足保留已生成文件并报告具体失败步骤。
+
+执行 `python "$C" status "$target" "$number" "$path"` 核对 PR 与已索引版本，修订时还要比较新旧内容摘要。返回 PR 链接、源分支、提交、验证和未测范围。跟踪时核对 PR 状态和 head，合入后再查 Hub 发布清单与该卡 ID 或路径。合入前不能声称已经收录。Hub 只存 Skill 和索引，不保存案例副本或通过统计接口上传正文。
