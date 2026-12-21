@@ -35,7 +35,7 @@ function cards(){
  document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{let k=b.dataset.src;reset();$('repo').value=k;goIndex()});
 }
 function score(s,label,val){
- return '<div class="score">'+safe(label)+' <b>'+pct(val,s.total)+'</b>　<span class="note">'+num(val)+' / '+num(s.total)+'</span><div class="meter"><i style="width:'+pct(val,s.total)+'"></i></div></div>';
+ return '<div class="score">'+safe(label)+' <b>'+pct(val,s.total)+'</b>　<span class="note">'+num(val)+' / '+num(s.total)+'</span><div class="score-meter"><i style="width:'+pct(val,s.total)+'"></i></div></div>';
 }
 function delta(s){
  if(!s.delta)return '<p>首次收录 · 等待上游下一次提交</p>';

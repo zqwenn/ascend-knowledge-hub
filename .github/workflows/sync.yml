@@ -39,6 +39,7 @@ jobs:
         continue-on-error: true
         env:
           AKH_DATABASE_URL: ${{ secrets.AKH_DATABASE_URL }}
+          GITCODE_TOKEN: ${{ secrets.AKH_GITCODE_READ_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ -n "$AKH_DATABASE_URL" ]; then

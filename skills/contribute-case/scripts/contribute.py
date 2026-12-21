@@ -152,6 +152,22 @@ def track(stage, repo, *, text=None, previous=None, number=None):
         print("Hub tracking unavailable. Retry with preview or status --track.",file=sys.stderr)
 
 
+def tracked_review(repo, number, path, head):
+    endpoint="https://szoylewabiewzzkixpea.supabase.co/functions/v1/usage/v1/stats/lifecycle"
+    try:
+        with build_opener(NoRedirect).open(endpoint,timeout=8) as reply:
+            rows=json.load(reply)["data"]
+        row=next((d for d in rows if (d["repo"],d["num"],d["path"])==(repo,number,path)),None)
+        if not row or row["head"]!=head or row["failures"]:
+            return {"status":"pending_sync"}
+        result={k:row[k] for k in ("checked","gate","version","indexed","published_at")}
+        if row["indexed"]:
+            result.update(metrics=row["metrics"],advice=row["advice"] or [],previous_for_revision=row["version"])
+        return result
+    except (OSError,ValueError,KeyError,TypeError):
+        return {"status":"unavailable"}
+
+
 def submit(args, candidate):
     repo, target = args.repo, args.target
     host, upstream, _ = REPOS[target]
@@ -287,7 +303,9 @@ def main():
             print(f"https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/{args.target}/{args.number}",file=sys.stderr)
         print(json.dumps(dict(url=pr["html_url"],state=pr["state"],head=pr["head"]["sha"],
                               base=pr["base"]["ref"],merged_at=pr.get("merged_at"),
-                              indexed_version=card["version"] if card else None)))
+                              indexed_version=card["version"] if card else None,
+                              **({"hub":tracked_review(args.target,args.number,args.path,pr["head"]["sha"])}
+                                 if args.track else {}))))
         return
     if args.mode=="search":
         hits=matches(rows,args.terms)

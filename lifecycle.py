@@ -129,7 +129,8 @@ def poll(db, explicit=None):
         except Exception as exc:
             if explicit:
                 raise
-            print(f"::warning::{repo} PR {number} unavailable ({type(exc).__name__})")
+            reason=getattr(exc,"code",type(exc).__name__)
+            print(f"::warning::{repo} PR {number} unavailable ({reason})")
             db.execute("select hub.save_review(%s)",(Jsonb(dict(repo=repo,number=number,state="unavailable")),))
 
 

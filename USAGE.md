@@ -78,7 +78,7 @@ python check_refresh.py
 
 ## 贡献生命周期
 
-按顺序执行迁移，部署 usage 函数。目录同步角色 akh_catalog 通过 hub.pending_reviews 和 hub.save_review 读写审核快照。Actions 按 15 分钟计划同步，可手工运行。页面每分钟读取缓存的公开结果，刷新按钮不会触发上游请求。限流或网络失败时保留现场，标记同步延迟。短于轮询间隔的中间提交可能遗漏。
+按顺序执行迁移，部署 usage 函数。目录同步角色 akh_catalog 通过 hub.pending_reviews 和 hub.save_review 读写审核快照。Actions 按 15 分钟计划同步，可手工运行。页面每分钟读取缓存的公开结果，刷新按钮不会触发上游请求。限流或网络失败时保留现场，标记同步延迟。短于轮询间隔的中间提交可能遗漏。GitCode 默认匿名读取。如遇限流，维护者可在 Actions 配置专用只读密钥 AKH_GITCODE_READ_TOKEN。
 
 - POST /v1/lifecycle 只接收 prepared、checked 的摘要或 submitted 的仓库代号与编号。自报时间仅供参考，不证明质量合格。匿名客户端不得写入审核结果。未关联的草稿登记在 30 天后清理。
 - lifecycle.py 从固定的三个公开源仓核对 PR、提交、卡片摘要与审核元数据。GitCode 文档门禁仅识别当前提交时间之后的指定机器人通知，GitHub 显示审核计数。页面展示最近 200 条候选记录。PR 合入且索引命中相同卡片和版本后关联统计，保留历史版本。改写合入导致摘要不符时需人工复核。

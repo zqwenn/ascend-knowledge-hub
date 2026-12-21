@@ -28,6 +28,15 @@ ROW = dict(i="case-cpu", p=DEST, version="v1", t="RMSNorm baseline")
 
 
 class Contributions(unittest.TestCase):
+    def test_review_only_guides_current_revision(self):
+        row=dict(repo="ms",num=170,path="p",head="new",failures=0,checked="today",
+                 gate="passed",version="v2",indexed=False,published_at=None,metrics=None,advice=["revise"])
+        with patch.object(c,"build_opener"),patch.object(c.json,"load",return_value={"data":[row]}):
+            self.assertEqual(c.tracked_review("ms",170,"p","old"),{"status":"pending_sync"})
+            self.assertNotIn("advice",c.tracked_review("ms",170,"p","new"))
+            row.update(indexed=True,published_at="today")
+            self.assertEqual(c.tracked_review("ms",170,"p","new")["previous_for_revision"],"v2")
+
     def test_tracking_minimal_fields(self):
         with patch.object(c, "build_opener") as opener:
             send = opener.return_value.open
