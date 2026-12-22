@@ -23,6 +23,8 @@ export async function handle(req, rpc) {
   try {
     if(req.method==='GET'){
       if(path==='stats/lifecycle')return reply(await rpc('akh_timeline',{}));
+      const pack=/^packages\/([a-f0-9]{64})$/.exec(path);
+      if(pack)return reply(await rpc('akh_package',{target:pack[1]}));
       const traces=/^cards\/([a-f0-9]{64})\/trajectories$/.exec(path);
       if(traces)return reply(await rpc('akh_trajectories',{target:traces[1]}));
       const match=/^cards\/([a-f0-9]{64})\/stats$/.exec(path);
@@ -30,7 +32,7 @@ export async function handle(req, rpc) {
       if(!report)return reply({},404);
       return reply(await rpc('akh_read',{report}));
     }
-    if(req.method!=='POST'||!['events/batch','feedback','lifecycle'].includes(path))return reply({},404);
+    if(req.method!=='POST'||!['events/batch','feedback','lifecycle','reproductions'].includes(path))return reply({},404);
     if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({},415);
     let text='';
     if(!req.body)return reply({},400);
@@ -40,6 +42,17 @@ export async function handle(req, rpc) {
     }
     let body;
     try{body=JSON.parse(text)}catch{return reply({},400)}
+    if(path==='reproductions'){
+      const integer=(v,limit)=>Number.isInteger(v)&&v>=0&&v<=limit;
+      if(!body||Object.keys(body).length!==4||
+         !['run','report','manifest'].every(k=>typeof body[k]==='string'&&digest.test(body[k]))||
+         !Array.isArray(body.results)||body.results.length!==8||
+         !body.results.every((r,i)=>Array.isArray(r)&&r.length===7&&r[0]===44+i&&
+           r.slice(1,4).every(x=>Number.isFinite(x)&&x>0&&x<1e9)&&
+           integer(r[4],31)&&integer(r[5],31)&&integer(r[6],7)))return reply({},400);
+      const status=await rpc('akh_submit_reproduction',{entry:body});
+      return reply({status},{pending:202,duplicate:200,invalid:400,limited:429,conflict:409}[status]||503);
+    }
     if(path==='lifecycle'){
       if(!body||!['ms','ie','cann'].includes(body.repo))return reply({},400);
       const submitted=body.stage==='submitted';

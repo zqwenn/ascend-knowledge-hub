@@ -81,7 +81,7 @@ const flow = (() => {
    const result=await getReport('stats/lifecycle');
    if(token!==epoch)return;
    rows=result.data;
-   const wanted=hash.slice('#lifecycle/'.length).replace(/\/(?:replay|traces)$/,'');
+   const wanted=hash.slice('#lifecycle/'.length).replace(/\/(?:replay|traces|storage)$/,'');
    const r=rows.find(x=>key(x)===wanted||x.repo+'/'+x.num===wanted)||(!wanted?rows[0]:null);
    $('lcSelect').replaceChildren(...rows.map(x=>new Option(label[x.repo]+' #'+x.num+' · '+x.title,key(x))));
    $('lcSelect').onchange=()=>location.hash='lifecycle/'+$('lcSelect').value;
@@ -89,18 +89,21 @@ const flow = (() => {
    if(!r){root.textContent='没有匹配的公开记录。';return}
    $('lcSelect').value=key(r);
    const demo=r.repo==='ms'&&r.num===170&&r.path.endsWith('/case-rmsnorm-dot-cpu.md');
+   const storage=hash.endsWith('/storage');
    const traces=hash.endsWith('/traces');
    const sim=demo&&hash.endsWith('/replay');
    const url='#lifecycle/'+key(r);
-   $('lcTabs').innerHTML='<a href="'+url+'" class="'+(!sim&&!traces?'selected':'')+'">真实进度</a>'+
+   $('lcTabs').innerHTML='<a href="'+url+'" class="'+(!sim&&!traces&&!storage?'selected':'')+'">真实进度</a>'+
     '<a href="'+url+'/traces" class="'+(traces?'selected':'')+'">轨迹与回归</a>'+
+    '<a href="'+url+'/storage" class="'+(storage?'selected':'')+'">下载与复现</a>'+
     (demo?'<a href="'+url+'/replay" class="'+(sim?'selected':'')+'">模拟闭环</a>':'');
+   if(storage){await storageView(r,root,()=>token===epoch);return}
    if(traces){await traceView(r,root,()=>token===epoch);return}
    const html=sim?await replay(r):real(r);
    if(token===epoch)root.innerHTML=html;
   }catch{if(token===epoch)msg.textContent='读取失败，请稍后重试。'}
  }
  document.getElementById('lcReload').onclick=()=>load('lifecycle',true);
- setInterval(()=>{if(!document.hidden&&location.hash.startsWith('#lifecycle')&&!location.hash.endsWith('/traces'))load('lifecycle',true)},60000);
+ setInterval(()=>{if(!document.hidden&&location.hash.startsWith('#lifecycle')&&!location.hash.endsWith('/traces')&&!location.hash.endsWith('/storage'))load('lifecycle',true)},60000);
  return load;
 })();

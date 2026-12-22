@@ -120,3 +120,9 @@ nav{gap:18px}
  #lcTabs a{padding:7px}
  #trReport{font-size:12px}
 }
+.pk-link{padding:11px 18px;background:#194db7;color:white;border-radius:9px;font-weight:600}
+.pk-link:hover{background:#113784;color:white}
+.pk-hash{font-size:13px;color:#44536d;overflow-wrap:anywhere}
+#pkGuide pre{background:#12233d;color:#e2ebff;padding:16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#pkReport,#pkRun{max-width:100%;font-size:14px}
+@media(max-width:520px){#lcTabs{display:grid;grid-template-columns:1fr 1fr;text-align:center}#pkReport,#pkRun{font-size:12px}}

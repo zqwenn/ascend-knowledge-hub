@@ -63,3 +63,5 @@ python "$C" pr "$target" "$path" card.md --repo "$repo" --base "$base" --title "
 若输入来自 distill-case，读取 findings.md 和 report.json，核验适用条件、失败步骤及原始记录。draft 使用 evidence.json。preview 和 pr 附加 `--trajectory-report report.json`，脚本核对提炼来源摘要是否出现在卡片引用字段中。不要将摘要相符当作结论正确的证明。
 
 已核对 PR 的 status --track 会在 hub.trajectory 返回当前版本最近一次已登记的报告。若与使用侧建议冲突，优先分析失败输入、环境差异与适用边界，再决定补证或修订。报告登记独立于 PR 发布，需由维护者审核。
+
+通过 status --track 读取 hub.trajectory.reproduction。review 表示出现需复核的证据，先定位失败种子和环境。reproduced 表示已核对回传，仍需源仓审批。不得将回传计为自然人数或用户验证。

@@ -191,6 +191,18 @@ def tracked_review(repo, number, path, head):
                               d["repo"]==repo and d["num"]==number),None)
                 if current:
                     result["trajectory"]={k:current[k] for k in ("id","decision","recorded")}
+                    try:
+                        package_url=endpoint.removesuffix("stats/lifecycle")+"packages/"+current["id"]
+                        with build_opener(NoRedirect).open(package_url,timeout=8) as res:
+                            packages=json.load(res)["data"]
+                        if packages:
+                            pack=packages[0]
+                            result["trajectory"]["reproduction"]={
+                                "decision":pack["decision"],"sha256":pack["sha"],
+                                "recent_reviewed":len(pack["runs"]),
+                                "url":f"https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/{repo}/{number}/{row['card']}/storage"}
+                    except (OSError,ValueError,KeyError,TypeError):
+                        result["trajectory"]["reproduction"]={"status":"unavailable"}
             except (OSError,ValueError,KeyError,TypeError):
                 result["trajectory"]={"status":"unavailable"}
         if row["indexed"]:

@@ -13,3 +13,5 @@ description: 从 capture-trajectory 记录提炼案例、反例和适用边界�
 4. 从证据和用户上下文撰写问题、前置条件、最小改动、反例、验证和回退。若已有相同结论则沿用原卡，仅补充新证据。仅在符合场景时创建新卡。失败或不确定结果必须作为边界或反例表述。
 5. 调用 contribute-case。MindSpeed 新卡将 evidence.json 传给 draft，按生成器请求生成 proposal 并再次 draft。其他仓及已有卡用源仓格式修订。每个来源的 resource 应保留在卡片 sources 或 provenance.evidence_refs 中。preview 和 pr 都加 `--trajectory-report output/report.json`。检验来源摘要，人工核对结论。未获发布授权时停在本地预览。
 6. 已登记 PR 用 status --track 读取 hub.trajectory、当前审核与使用建议。如果标为 pending_sync，先等待版本核对。经授权后由 Hub 维护者使用 register_trajectory.py 从轨迹重新计算并登记摘要。比较两类建议的证据，若用户侧出现失败，保留失败记录并重新采集。不得将回归样本当作用户事件，也不得自动合并或晋级。
+
+检查已复核回传的实验建议，若为 review，保留失败样本并分析边界。可用已审阅的脱敏包执行 reproduce.py verify 重算证据，再用支持的运行器独立重测。回传必须单独获得授权。

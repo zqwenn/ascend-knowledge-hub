@@ -19,7 +19,7 @@ async function traceView(r,root,active){
  const select=reports.map((x,i)=>'<option value="'+i+'">'+tag(x)+' · '+safe(x.version.slice(0,8))+' · '+time(x.recorded)+'</option>').join('');
  root.innerHTML='<div class="lc-card"><div class="flex"><h2>执行轨迹与案例提炼</h2><span class="lc-chip good">实验数据 · 独立于使用统计</span></div>'+
   '<p>'+safe(r.title)+'</p><div class="flex"><label>查看报告 <select id="trReport">'+select+'</select></label>'+
-  '<a class="link" href="#rsi/'+r.card+'">查看使用评价 →</a></div><div id="trIntro"></div></div><div id="trTable"></div>';
+  '<a class="link" href="#lifecycle/'+r.repo+'/'+r.num+'/'+r.card+'/storage">下载与复现 →</a><a class="link" href="#rsi/'+r.card+'">查看使用评价 →</a></div><div id="trIntro"></div></div><div id="trTable"></div>';
  const picker=$('trReport');
  function render(){
   const d=reports[+picker.value],p=d.protocol,env=p.environment;

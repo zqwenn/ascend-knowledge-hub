@@ -17,3 +17,5 @@ description: 在 Ascend Knowledge Hub 中采集可复核的工程执行轨迹。
 - 配对性能实验使用 trials、warmup、min_gain（下降比例）、min_wins、arms。每个方案包含 name、correct（布尔值）、samples（按轮次排列的微秒数）、max_abs、tail_max_abs。按基线、主方案、附加方案排列。同一轮输入一致，记录换序策略。未测尾列或缺少精度记录时使用工程步骤模式，不补造零误差。先确认每组精度和原始样本再填写。
 
 只处理声明过的字段，不执行轨迹包附带的命令。摘要用于核对文件一致性，独立复现还需要受信任的脚本与可重建环境。
+
+获准打包时使用 Hub 的 trajectory_storage.py build 预览，核对文件清单与摘要。只允许维护者按 STORAGE.md 登记公开包。未经单独授权不得上传逐轮测量。下载后先核对整个 ZIP，再在隔离环境中审阅、运行。
