@@ -57,3 +57,9 @@ python "$C" pr "$target" "$path" card.md --repo "$repo" --base "$base" --title "
 2. 生成、校验阶段只发送仓库代号、阶段、卡片标识摘要、版本摘要及可选上一版摘要。发布后发送仓库代号、阶段与 PR 编号。不要上传会话、原始证据、正文或本地路径。登记失败可重试，不重复创建 PR。
 3. 返回追踪链接。读取 status --track 的 hub 字段。pending_sync 表示还未核对到相同提交，unavailable 表示暂时无法读取。仅在 indexed 为真时使用 advice 和 previous_for_revision。上游审核意见以公开 PR 为准。门禁失败时先核对提交，更新同一分支，重新校验、登记并检查新提交的门禁。不得把机器人通过当作合入。
 4. 合入后检查 Hub 收录的版本摘要，读取对应版本的公开使用统计和 RSI 建议。建议修订时，保留源卡 ID，CANNBot 保留路径，以索引摘要作为 `--previous`。复核失败条件并补充真实回归证据，再发起下一轮贡献。样本不足时说明缺口，禁止自动晋级或用模拟数据填充真实统计。
+
+## 接收轨迹提炼结果
+
+若输入来自 distill-case，读取 findings.md 和 report.json，核验适用条件、失败步骤及原始记录。draft 使用 evidence.json。preview 和 pr 附加 `--trajectory-report report.json`，脚本核对提炼来源摘要是否出现在卡片引用字段中。不要将摘要相符当作结论正确的证明。
+
+已核对 PR 的 status --track 会在 hub.trajectory 返回当前版本最近一次已登记的报告。若与使用侧建议冲突，优先分析失败输入、环境差异与适用边界，再决定补证或修订。报告登记独立于 PR 发布，需由维护者审核。

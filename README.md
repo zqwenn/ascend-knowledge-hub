@@ -10,6 +10,12 @@
 | [CANNBot Knowledge](https://gitcode.com/cann/cannbot-knowledge) · `knowledge` | 路径位于 cases 子目录，或类型为 Case Study。API、Runbook 和优化指南不自动归为案例 |
 | [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes` | 递归索引所有领域的 mindie-graded-unit/1，按 ID 去重，按原类型和层级展示。corpora/evidence 下的 JSON 文件单独计数，不计入知识单元或明确案例 |
 
+## 轨迹采集与回归
+
+[查看 RMSNorm #170 真实回归](https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/ms/170/traces) · [复现步骤与登记说明](TRAJECTORIES.md)
+
+将 [capture-trajectory](skills/capture-trajectory/SKILL.md)、[distill-case](skills/distill-case/SKILL.md) 和 contribute-case 三个目录并排安装。原始样本保存在本地，只有经维护者审核的结构化结果进入 Hub。回归与匿名用户统计各自计数。
+
 ## 从当前会话贡献案例
 
 [contribute-case Skill](skills/contribute-case/SKILL.md) 支持 MindSpeed-Agent、CANNBot Knowledge 和 MindIE Agent。将整个 `skills/contribute-case` 目录放到 Codex 技能目录，或直接指定该 SKILL.md 的路径。依赖 Python 3.11+、PyYAML、Git，发布需要相应的 GitCode 或 GitHub 身份。

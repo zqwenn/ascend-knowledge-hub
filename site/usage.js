@@ -136,7 +136,11 @@ async function showReports(id,force=false){
   if(id==='usage')overview(root,main.data,rank.data,unused.data);
   else if(card){
    const row=all.find(x=>x.uid===card);
-   root.innerHTML='<a href="#rsi">← 全部建议</a><h3>'+safe(row?.t||'单卡历史')+'</h3>'+ (main.data.map(s=>'<div class="panel"><h3>版本 '+s.version.slice(0,10)+(row?.version===s.version?' · 当前':'')+'　成功率 '+ratio(s.success)+'</h3><p>首次收录 '+time(s.since)+' · '+num(s.devices)+' 个客户端</p><p>'+scoreLine(s)+'</p><details><summary>历史每日事件</summary>'+ (s.history?bars(s.history.map(([d,k,v])=>[d+' '+k,v])):'暂无可公开的每日数据。')+'</details></div>').join('')||'<p>该卡暂无达到公开条件的版本数据。</p>');
+   root.innerHTML='<a href="#rsi">← 全部建议</a><span id="trBack"></span><h3>'+safe(row?.t||'单卡历史')+'</h3>'+ (main.data.map(s=>'<div class="panel"><h3>版本 '+s.version.slice(0,10)+(row?.version===s.version?' · 当前':'')+'　成功率 '+ratio(s.success)+'</h3><p>首次收录 '+time(s.since)+' · '+num(s.devices)+' 个客户端</p><p>'+scoreLine(s)+'</p><details><summary>历史每日事件</summary>'+ (s.history?bars(s.history.map(([d,k,v])=>[d+' '+k,v])):'暂无可公开的每日数据。')+'</details></div>').join('')||'<p>该卡暂无达到公开条件的版本数据。</p>');
+   getReport('cards/'+card+'/trajectories').then(res=>{
+    const d=res.data[0];
+    if(d&&seq===generation&&location.hash===hash&&$('trBack'))$('trBack').innerHTML='　<a class="link" href="#lifecycle/'+d.repo+'/'+d.num+'/'+card+'/traces">查看轨迹回归 →</a>';
+   }).catch(()=>{});
   }else listInto(root,main.data,s=>advice[s.advice]);
  }catch{if(seq===generation)state.textContent='统计暂不可用，请重试。索引检索可正常使用。'}
 }

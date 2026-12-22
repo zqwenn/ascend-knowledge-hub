@@ -152,6 +152,27 @@ def track(stage, repo, *, text=None, previous=None, number=None):
         print("Hub tracking unavailable. Retry with preview or status --track.",file=sys.stderr)
 
 
+def check_trajectory(report, text):
+    meta=yaml.safe_load(text.split("\n---\n",1)[0][4:])
+    references=meta.get("sources") or (meta.get("provenance") or {}).get("evidence_refs") or []
+    resources=set()
+    def collect(item):
+        if isinstance(item,dict):
+            for v in item.values():
+                collect(v)
+        elif isinstance(item,list):
+            for v in item:
+                collect(v)
+        elif isinstance(item,str):
+            resources.add(item)
+    collect(references)
+    sources=[row["receipt"] for row in report["rows"] if row["kind"]=="source"]
+    require(sources and len(set(sources))==len(sources),"missing or duplicate evidence")
+    for receipt in sources:
+        require(re.fullmatch("[0-9a-f]{64}",receipt) and "urn:sha256:"+receipt in resources,
+                "source receipt missing in candidate")
+
+
 def tracked_review(repo, number, path, head):
     endpoint="https://szoylewabiewzzkixpea.supabase.co/functions/v1/usage/v1/stats/lifecycle"
     try:
@@ -161,6 +182,17 @@ def tracked_review(repo, number, path, head):
         if not row or row["head"]!=head or row["failures"]:
             return {"status":"pending_sync"}
         result={k:row[k] for k in ("checked","gate","version","indexed","published_at")}
+        if "card" in row:
+            try:
+                url=endpoint.removesuffix("stats/lifecycle")+"cards/"+row["card"]+"/trajectories"
+                with build_opener(NoRedirect).open(url,timeout=8) as res:
+                    reports=json.load(res)["data"]
+                current=next((d for d in reports if d["version"]==row["version"] and
+                              d["repo"]==repo and d["num"]==number),None)
+                if current:
+                    result["trajectory"]={k:current[k] for k in ("id","decision","recorded")}
+            except (OSError,ValueError,KeyError,TypeError):
+                result["trajectory"]={"status":"unavailable"}
         if row["indexed"]:
             result.update(metrics=row["metrics"],advice=row["advice"] or [],previous_for_revision=row["version"])
         return result
@@ -265,6 +297,7 @@ def main():
         cmd.add_argument("path")
         cmd.add_argument("candidate",type=Path)
         cmd.add_argument("--previous")
+        cmd.add_argument("--trajectory-report",type=Path)
         if mode=="pr":
             cmd.add_argument("--repo",type=Path,required=True)
             cmd.add_argument("--title",required=True)
@@ -317,6 +350,10 @@ def main():
         return
     text=args.candidate.read_text(encoding="utf-8-sig")
     inspect_card(text,args.target,args.path,rows,args.previous)
+    if args.trajectory_report:
+        report=json.loads(args.trajectory_report.read_bytes())
+        check_trajectory(report,text)
+        print("Experiment decision:",report["decision"],file=sys.stderr)
     if args.track and (args.mode=="preview" or args.publish):
         track("checked",args.target,text=(args.path,text),previous=args.previous)
     if args.mode=="pr":

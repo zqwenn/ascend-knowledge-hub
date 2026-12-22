@@ -23,6 +23,8 @@ export async function handle(req, rpc) {
   try {
     if(req.method==='GET'){
       if(path==='stats/lifecycle')return reply(await rpc('akh_timeline',{}));
+      const traces=/^cards\/([a-f0-9]{64})\/trajectories$/.exec(path);
+      if(traces)return reply(await rpc('akh_trajectories',{target:traces[1]}));
       const match=/^cards\/([a-f0-9]{64})\/stats$/.exec(path);
       const report=match?'card/'+match[1]:/^stats\/(overview|cards|rsi|unused)$/.exec(path)?.[1];
       if(!report)return reply({},404);
