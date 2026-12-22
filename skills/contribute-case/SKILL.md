@@ -65,3 +65,7 @@ python "$C" pr "$target" "$path" card.md --repo "$repo" --base "$base" --title "
 已核对 PR 的 status --track 会在 hub.trajectory 返回当前版本最近一次已登记的报告。若与使用侧建议冲突，优先分析失败输入、环境差异与适用边界，再决定补证或修订。报告登记独立于 PR 发布，需由维护者审核。
 
 通过 status --track 读取 hub.trajectory.reproduction。review 表示出现需复核的证据，先定位失败种子和环境。reproduced 表示已核对回传，仍需源仓审批。不得将回传计为自然人数或用户验证。
+
+## 个人贡献空间
+
+用户要求上传到自己的 Hub 空间时，按 Hub 仓库 PERSONAL.md 使用 personal.py。由用户在本机配置 AKH_SPACE_KEY 或自行输入，禁止让用户在对话中粘贴密钥，禁止打印密钥。先核对脱敏材料，save 保存私有草稿，修改时传入 --base 指定当前版本。案例可用 --link 关联指定轨迹版本。仅在用户要求送审时 submit，私有保存不授权公开发布或提交上游 PR。

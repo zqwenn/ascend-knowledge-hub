@@ -15,3 +15,7 @@ description: 从 capture-trajectory 记录提炼案例、反例和适用边界�
 6. 已登记 PR 用 status --track 读取 hub.trajectory、当前审核与使用建议。如果标为 pending_sync，先等待版本核对。经授权后由 Hub 维护者使用 register_trajectory.py 从轨迹重新计算并登记摘要。比较两类建议的证据，若用户侧出现失败，保留失败记录并重新采集。不得将回归样本当作用户事件，也不得自动合并或晋级。
 
 检查已复核回传的实验建议，若为 review，保留失败样本并分析边界。可用已审阅的脱敏包执行 reproduce.py verify 重算证据，再用支持的运行器独立重测。回传必须单独获得授权。
+
+## 个人贡献空间
+
+用户要求上传到自己的 Hub 空间时，按 Hub 仓库 PERSONAL.md 使用 personal.py。由用户在本机配置 AKH_SPACE_KEY 或自行输入，禁止让用户在对话中粘贴密钥，禁止打印密钥。先核对脱敏材料，save 保存私有草稿，修改时传入 --base 指定当前版本。案例可用 --link 关联指定轨迹版本。仅在用户要求送审时 submit，私有保存不授权公开发布或提交上游 PR。

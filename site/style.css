@@ -126,3 +126,26 @@ nav{gap:18px}
 #pkGuide pre{background:#12233d;color:#e2ebff;padding:16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 #pkReport,#pkRun{max-width:100%;font-size:14px}
 @media(max-width:520px){#lcTabs{display:grid;grid-template-columns:1fr 1fr;text-align:center}#pkReport,#pkRun{font-size:12px}}
+.my-page>:not(#space):not(footer),#space [hidden]{display:none!important}
+#space{background:none;border:0;box-shadow:none;padding:28px 0}
+#space h1{margin:0;font-size:28px}
+#space h2{margin:12px 0;font-size:21px}
+#space p{color:#47586e}
+#space #mineMsg{color:#026350}
+#space #mineMsg.my-error{color:#a33218}
+#space label{display:block;margin:14px 0;font-weight:600}
+#space input,#space select,#space textarea{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:10px 12px;margin:6px 0;font:inherit;font-weight:400;background:white;border:1px solid #cdd7e5;border-radius:8px}
+#space input:focus,#space textarea:focus{outline:2px solid #6389ed}
+#space textarea{resize:vertical;line-height:1.65}
+#space #mineIssued{flex:1;min-width:140px}
+#mineSaved,#mineOpen button{margin-top:12px}
+#space #mineSize{margin-left:auto;color:#526178}
+.my-form-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.my-version,.my-actions{margin-top:14px}
+.my-version small,#space .my-foot{color:#56657b}
+#space .my-foot{font-size:13px;margin-top:22px}
+#space .link{font-size:14px;font-weight:550}
+#space .my-version{border-top:1px solid #e9f0f7;padding-top:12px}
+#space summary{font-weight:500}
+@media(min-width:1051px) and (max-width:1150px){nav{gap:10px}}
+@media(max-width:740px){.my-form-row{display:block}#space .lc-card{padding:16px}#space #mineSize{margin:0}#space #mineLogin{display:block}#space .pk-link{padding:10px 13px}#space .lc-head{align-items:flex-start}}

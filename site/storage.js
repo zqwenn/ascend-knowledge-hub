@@ -62,7 +62,7 @@ async function storageView(pr,root,active){
    guide.innerHTML='<div class="lc-card"><h3>在自己的环境中复现</h3><p>先核对 ZIP 的 SHA256，解压到空目录并审阅脚本。使用独立 Python 环境，在解压目录执行。</p>'+
     '<pre>python -I reproduce.py verify'+(canRun?'\n# Python 3.12.2\npython -I -m pip install --only-binary=:all: -r requirements.txt\npython -I reproduce.py run':'')+'</pre>'+
     (canRun?'<p>以上命令不会提交结果。查看 run/return.json 后，可自愿回传运行摘要、种子、计时中位数、胜次和精度通过位。复核后公开。</p><pre>python -I reproduce.py submit</pre>':'<p>该包支持历史证据重算，未配置自动重跑适配器。</p>')+
-    '<a class="link" href="https://github.com/zqwenn/ascend-knowledge-hub/blob/main/STORAGE.md">查看复现、审核与上传说明 ↗</a></div>';
+    '<a class="link" href="https://github.com/zqwenn/ascend-knowledge-hub/blob/main/STORAGE.md">查看复现、审核与上传说明 ↗</a>　<a class="link" href="#space">上传我的轨迹包 →</a></div>';
   }catch{if(active()&&token===seq)info.textContent='读取轨迹包失败，请刷新进度。'}
  }
  select.onchange=show;

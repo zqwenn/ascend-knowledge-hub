@@ -1,5 +1,7 @@
 # 轨迹包与复现
 
+本文的发布命令用于正式公共证据。上传和修改个人材料请直接打开[我的贡献](https://zqwenn.github.io/ascend-knowledge-hub/#space)，不需要数据库账号或管理密钥。参见[个人空间](PERSONAL.md)。
+
 [查看 #170 的下载与回传记录](https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/ms/170/storage) · [下载脱敏包](https://szoylewabiewzzkixpea.supabase.co/storage/v1/object/public/akh-reviewed-traces/9fdd6705aa8026ea7b7eef42f7d12216bbc58643779acf33abaf87db2047a94c.zip)
 
 本包包含 4 条历史记录、8 条复测记录、逐轮微秒样本、精度结果、输入生成器、执行脚本、环境要求、摘要清单和报告。未打包原始会话、用户目录、数据库凭据或上游卡片正文。RMSNorm 适配器支持重跑。其他协议先支持离线核对证据与重算报告，新增可执行适配器需在仓库中单独审查。

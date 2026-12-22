@@ -10,6 +10,12 @@
 | [CANNBot Knowledge](https://gitcode.com/cann/cannbot-knowledge) · `knowledge` | 路径位于 cases 子目录，或类型为 Case Study。API、Runbook 和优化指南不自动归为案例 |
 | [MindIE Agent](https://github.com/mindie-agent/mindie-agent) · `corpora/nodes` | 递归索引所有领域的 mindie-graded-unit/1，按 ID 去重，按原类型和层级展示。corpora/evidence 下的 JSON 文件单独计数，不计入知识单元或明确案例 |
 
+## 个人空间
+
+[我的贡献](https://zqwenn.github.io/ascend-knowledge-hub/#space) · [上传、版本管理、跨设备访问和送审](PERSONAL.md)
+
+任何人均可创建个人空间，上传自己的轨迹包和案例。保存新版本无需维护者操作。既有公开证据保留原始摘要，公开收录继续按源仓规则办理。
+
 ## 脱敏轨迹包
 
 [下载与复现 #170](https://zqwenn.github.io/ascend-knowledge-hub/#lifecycle/ms/170/storage) · [上传、审核与权限](STORAGE.md)
