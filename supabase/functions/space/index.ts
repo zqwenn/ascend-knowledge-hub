@@ -1,4 +1,5 @@
 import { handle } from "./handler.mjs";
+import { identity } from "./github.mjs";
 
 const root=Deno.env.get("SUPABASE_URL")!;
 const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -9,7 +10,11 @@ async function request(path:string,method:string,body?:BodyInit,mime="applicatio
   if(!response.ok)throw Error("backend unavailable");
   return response;
 }
+const config={id:Deno.env.get("AKH_GITHUB_CLIENT_ID")||"",secret:Deno.env.get("AKH_GITHUB_CLIENT_SECRET")||""};
 const backend={
+  client:config.id&&config.secret?config.id:null,
+  identity:(code:string,verifier:string)=>identity(config,code,verifier),
+  github:async(data:unknown)=>(await request("/rest/v1/rpc/akh_github","POST",JSON.stringify(data))).json(),
   rpc:async (data:unknown)=>(await request("/rest/v1/rpc/akh_space","POST",JSON.stringify(data))).json(),
   put:async (id:string,body:Uint8Array,kind:string)=>(await request(bucket+id,"POST",body,
     kind==="trace"?"application/zip":"text/plain")).text(),

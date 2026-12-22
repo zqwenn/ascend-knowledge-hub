@@ -5,7 +5,11 @@
  const states={private:'私有',pending:'审核中',returned:'待修改',accepted:'审核通过'};
  const errors={400:'请检查标题、文件格式和关联版本。',401:'无效密钥，请检查后重新打开。',404:'该版本不存在或无权访问。',409:'版本已变化。请先备份编辑内容，刷新后再修改。',413:'文件或个人空间超限。',429:'请求过于频繁，请稍后再试。',507:'共享存储额度已满，请联系维护者。'};
  const el=s=>$('mine'+s);
- let key='',versions=[],editing=null,waiting=false;
+ let key='',versions=[],editing=null,waiting=false,selected='',login='';
+ const callback='https://zqwenn.github.io/ascend-knowledge-hub/';
+ const authSlot='akh.oauth.github.v1';
+ const b64=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ const random=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
  const identify=v=>({asset:v.asset,revision:v.revision});
  const tag=v=>v.asset+'/'+v.revision;
  const find=id=>versions.find(v=>tag(v)===id);
@@ -15,9 +19,13 @@
  async function call(op,params={}){
   const form=params instanceof FormData;
   const headers=key?{authorization:'Bearer '+key}:{};
+  if(selected&&login)headers['x-akh-space']=selected;
   if(!form)headers['content-type']='application/json';
   const res=await fetch(api+op,{method:'POST',headers,body:form?params:JSON.stringify(params),
     credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+  if(op==='bind'&&res.status===409)throw Error('此空间已绑定其他账号。');
+  if(op==='github-login'&&res.status===401)throw Error('GitHub 授权无效或已过期，请重新登录。');
+  if(login&&res.status===401)throw Error('登录已过期，请先备份编辑内容，再退出并重新登录。');
   if(!res.ok)throw Error(errors[res.status]||'服务暂不可用，请稍后重试。');
   return op==='read'?res.blob():res.json();
  }
@@ -45,13 +53,16 @@
   editing=null;el('Form').reset();el('Form').hidden=true;el('Link').replaceChildren();
  }
  function logout(){
-  key='';versions=[];closeForm();msg('');
+  key='';versions=[];selected='';login='';closeForm();msg('');
+  el('Rotate').textContent='更换密钥';
+  el('Legacy').value='';el('Spaces').replaceChildren();el('Bind').hidden=true;el('GithubTools').hidden=true;
   for(const id of ['Issued','Key'])el(id).value='';
   el('Items').replaceChildren();el('Size').textContent='';el('Id').textContent='';screen('Login');
  }
  async function issue(op){
   const data=await call(op);
-  key=data.key;el('Issued').type='password';el('Issued').value=key;el('Reveal').textContent='显示';
+  if(!login)key=data.key;
+  el('Issued').type='password';el('Issued').value=data.key;el('Reveal').textContent='显示';
   screen('Backup');
  }
  el('Create').onclick=()=>task(()=>issue('create'));
@@ -59,7 +70,7 @@
   if(!el('Form').hidden){msg('请先保存或取消编辑。');return}
   if(confirm('立即使原密钥失效并生成新密钥？其他设备需使用新密钥。'))task(()=>issue('rotate'));
  };
- el('Copy').onclick=()=>navigator.clipboard.writeText(key).then(()=>msg('已复制，请存入密码管理器。'),()=>msg('请点击显示并手动复制。'));
+ el('Copy').onclick=()=>navigator.clipboard.writeText(el('Issued').value).then(()=>msg('已复制，请存入密码管理器。'),()=>msg('请点击显示并手动复制。'));
  el('Reveal').onclick=()=>{
   el('Issued').type=el('Issued').type==='text'?'password':'text';
   el('Reveal').textContent=el('Issued').type==='text'?'隐藏':'显示';
@@ -71,13 +82,26 @@
   if(!/^akh1_[a-f0-9]{64}$/.test(entered)){msg(errors[401],true);return}
   task(async()=>{key=entered;try{await refresh()}catch(err){key='';throw err}});
  };
- el('Logout').onclick=()=>{if(!editing||confirm('退出会丢弃未保存的编辑，确认退出？'))logout()};
+ el('Logout').onclick=()=>task(async()=>{
+  if(editing&&!confirm('退出会丢弃未保存的编辑，确认退出？'))return;
+  if(login){
+   try{await call('logout')}catch{logout();msg('本地已退出，未确认服务端注销。会话最长有效 8 小时。',true);return}
+  }
+  logout();
+ });
  window.addEventListener('pagehide',logout);
  el('Refresh').onclick=()=>task(refresh);
  async function refresh(){
   const data=await call('list');
   versions=data.versions;
-  el('Id').textContent='空间 '+data.space.slice(0,8);
+  if(data.login){
+   login=data.login;selected=data.space;
+   el('Spaces').replaceChildren(...data.spaces.map(s=>new Option(s.id.slice(0,8)+' · '+time(s.bound),s.id)));
+   el('Spaces').value=selected;
+  }
+  el('GithubTools').hidden=!login;
+  el('Rotate').textContent=login?'生成或更换密钥':'更换密钥';
+  el('Id').textContent=(login?'@'+login+' · ':'')+'空间 '+data.space.slice(0,8);
   el('Issued').value='';el('Key').value='';
   el('Size').textContent=versions.length+' / 200 个版本 · '+fmt(versions.reduce((sum,r)=>sum+r.bytes,0))+' / 50 MiB';
   screen('Desk');render();
@@ -171,4 +195,54 @@
    await call(op,identify(v));await refresh();msg(op==='submit'?'已提交指定版本，尚未公开。':'已撤回送审。');
   });
  };
+ el('Github').onclick=()=>task(async()=>{
+  const {client}=await call('github-info');
+  if(!client)throw Error('站点尚未完成 GitHub 应用注册。可先用密钥访问，之后再绑定。');
+  const verifier=random(),state=random();
+  const challenge=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+  sessionStorage.setItem(authSlot,JSON.stringify({verifier,state,at:Date.now()}));
+  const params=new URLSearchParams({client_id:client,redirect_uri:callback,state,
+    code_challenge:challenge,code_challenge_method:'S256'});
+  location.assign('https://github.com/login/oauth/authorize?'+params);
+ });
+ el('ShowBind').onclick=()=>{
+  if(editing){msg('请先保存或取消编辑。');return}
+  el('Bind').hidden=!el('Bind').hidden;
+  el('Legacy').value='';
+ };
+ el('Bind').onsubmit=e=>{
+  e.preventDefault();
+  task(async()=>{
+   if(editing)throw Error('请先保存或取消编辑。');
+   const legacy=el('Legacy').value.trim();
+   if(!/^akh1_[a-f0-9]{64}$/.test(legacy))throw Error('请输入完整空间密钥。');
+   if(!confirm('确认将该密钥对应的空间绑定给 @'+login+'？绑定不会使原密钥失效。'))return;
+   const result=await call('bind',{key:legacy});
+   el('Legacy').value='';el('Bind').hidden=true;
+   const old=selected;
+   selected=result.space;
+   try{await refresh()}catch(err){selected=old;throw err}
+   msg('已绑定并打开对应空间，历史版本保持不变。');
+  });
+ };
+ el('Spaces').onchange=()=>task(async()=>{
+  const old=selected;
+  if(editing){el('Spaces').value=old;throw Error('请先保存或取消编辑。')}
+  selected=el('Spaces').value;
+  try{await refresh()}catch(err){selected=old;el('Spaces').value=old;throw err}
+ });
+ const query=new URLSearchParams(location.search);
+ if(query.has('state')&&(query.has('code')||query.has('error'))){
+  history.replaceState(null,'',location.pathname+'#space');
+  route();
+  task(async()=>{
+   const auth=JSON.parse(sessionStorage.getItem(authSlot)||'null');
+   sessionStorage.removeItem(authSlot);
+   if(!auth||auth.state!==query.get('state')||Date.now()-auth.at>600000)throw Error('登录请求无效或已过期，请重新登录。');
+   if(query.has('error'))throw Error('GitHub 授权未完成，请重新登录。');
+   const data=await call('github-login',{code:query.get('code'),verifier:auth.verifier});
+   key=data.token;login=data.login;
+   try{await refresh()}catch(err){logout();throw err}
+  });
+ }
 })();

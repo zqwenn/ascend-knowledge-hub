@@ -40,6 +40,30 @@ with psycopg.connect() as db:
         assert call("a","rotate",replacement="c"*64)["space"]
         assert call("a","list")["error"]==401
         assert len(call("c","list")["versions"])==3
+        def github(session,op,payload=None,space=None):
+            return db.execute("select public.akh_github(%s,%s,%s,%s)",
+                              (session*64,op,Jsonb(payload or {}),space)).fetchone()[0]
+        for role in ("anon","authenticated","akh_catalog"):
+            assert not db.execute("select has_function_privilege(%s,'public.akh_github(text,text,jsonb,uuid)','execute')",(role,)).fetchone()[0]
+        assert github("d","list")["error"]==401
+        github("d","login",dict(id=12,login="original"))
+        github("e","login",dict(id=13,login="other"))
+        own=github("d","list")["space"]
+        linked=github("d","bind",dict(legacy="c"*64))["space"]
+        assert github("e","bind",dict(legacy="c"*64))["error"]==409
+        assert github("e","list",space=linked)["error"]==404
+        assert github("d","read",first,own)["error"]==404
+        assert "object" in github("d","read",first,linked)
+        assert github("d","logout")["ok"] and github("d","list")["error"]==401
+        github("f","login",dict(id=12,login="renamed"))
+        page=github("f","list")
+        assert len(page["spaces"])==2 and page["space"]==linked and len(page["versions"])==3
+        assert github("f","rotate",dict(replacement="a"*64),linked)["space"]==linked
+        assert call("c","list")["error"]==401 and len(call("a","list")["versions"])==3
+        db.execute("reset role")
+        db.execute("update hub.github_sessions set expires=now()")
+        assert github("f","list")["error"]==401
+        print("GitHub ID login, rename, legacy bind, isolation, rotation, logout, expiry passed")
         print("private spaces, ownership, versions, linked case, review and rotation passed")
     finally:
         db.rollback()

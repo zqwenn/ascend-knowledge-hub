@@ -149,3 +149,9 @@ nav{gap:18px}
 #space summary{font-weight:500}
 @media(min-width:1051px) and (max-width:1150px){nav{gap:10px}}
 @media(max-width:740px){.my-form-row{display:block}#space .lc-card{padding:16px}#space #mineSize{margin:0}#space #mineLogin{display:block}#space .pk-link{padding:10px 13px}#space .lc-head{align-items:flex-start}}
+#githubWelcome{display:flex;gap:24px;justify-content:space-between;align-items:center}
+#githubWelcome h2,#githubWelcome p{margin:0 0 6px}
+#mineGithub{background:#192539;white-space:nowrap}
+#mineGithub:hover{background:#304565}
+#mineGithubTools label{margin:0;max-width:100%}
+@media(max-width:740px){#githubWelcome{align-items:flex-start;flex-direction:column;gap:12px}}

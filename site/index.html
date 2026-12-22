@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="联合检索 MindSpeed-Agent、CANNBot Knowledge 和 MindIE 推理工程知识，查看跨仓关联、证据覆盖和同步状态。">
 <title>Ascend Knowledge Hub · 昇腾知识索引</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=9">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=10">
 </head><body>
 <header><div class="wrap flex"><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Ascend Knowledge Hub</a>
 <nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a><a href="#usage">使用统计</a><a href="#rsi">案例演进</a><a href="#lifecycle">贡献追踪</a><a href="#space">我的贡献</a></nav>
@@ -46,18 +46,30 @@
 <div class="lc-head"><h1>我的贡献</h1><div id="mineAccount" class="flex" hidden><span id="mineId"></span><button class="link" id="mineRefresh">刷新</button><button class="link" id="mineRotate">更换密钥</button><button class="link" id="mineLogout">退出</button></div></div>
 <p id="mineMsg" role="status" aria-live="polite"></p>
 <div id="mineBackup" class="lc-card" hidden>
-<h2>保存个人访问密钥</h2><p>这是跨设备打开空间的唯一凭证。持有者可以查看和修改全部内容。请存入密码管理器，切勿放进案例、截图或公开仓库。关闭页面后无法找回。</p>
+<h2>保存个人访问密钥</h2><p>持有此密钥即可跨设备打开当前空间。持有者可以查看和修改全部内容。请存入密码管理器，切勿放进案例、截图或公开仓库。关闭页面后无法找回。</p>
 <div class="flex"><input type="password" id="mineIssued" aria-label="新访问密钥" readonly autocomplete="off"><button id="mineReveal" class="link">显示</button><button id="mineCopy" class="link">复制密钥</button></div>
 <button class="pk-link" id="mineSaved">已安全保存，进入空间</button></div>
-<div id="mineLogin" class="lc-cols">
-<div class="lc-card"><span class="lc-chip blue">首次使用</span><h2>创建个人空间</h2>
+<div id="mineLogin">
+<div class="lc-card" id="githubWelcome">
+<div><h2>使用 GitHub 登录</h2><p>登录后直接管理轨迹和案例，也可以用原密钥绑定已有空间。仅验证 GitHub 身份，无需授权仓库内容。</p></div>
+<button id="mineGithub" class="pk-link">使用 GitHub 登录 →</button></div>
+<div class="lc-cols">
+<div class="lc-card"><span class="lc-chip blue">密钥方式</span><h2>创建个人空间</h2>
 <p>上传自己的轨迹 ZIP、写案例、关联证据和管理版本。默认私有，主动送审后维护者可查看指定版本。公开收录仍需审核。</p>
 <button id="mineCreate" class="pk-link">创建空间并获取密钥</button></div>
 <form class="lc-card" id="mineOpen"><h2>打开已有空间</h2>
 <p>使用保存的个人密钥，无需邮箱。刷新或关闭页面后需要重新输入。</p>
 <input type="password" aria-label="个人访问密钥" id="mineKey" placeholder="akh1_…" required autocomplete="off" spellcheck="false"><button class="pk-link">打开空间</button></form>
 </div>
-<div id="mineDesk" hidden><div class="lc-card flex"><button class="pk-link" id="mineTrace">＋ 上传轨迹包</button><button class="pk-link" id="mineCase">＋ 新建案例</button><span id="mineSize"></span></div>
+</div>
+<div id="mineDesk" hidden>
+<div class="lc-card" id="mineGithubTools" hidden>
+<div class="flex"><label>当前空间<select id="mineSpaces"></select></label>
+<button class="link" id="mineShowBind">＋ 绑定已有空间</button></div>
+<form id="mineBind" hidden>
+<p>输入要绑定的空间密钥。绑定后当前 GitHub 账号可管理该空间。原密钥仍有效，文件和版本不会合并。一个空间只能绑定一个账号。</p>
+<input id="mineLegacy" type="password" aria-label="已有空间密钥" autocomplete="off" required placeholder="akh1_…">
+<button class="pk-link">确认绑定</button></form></div><div class="lc-card flex"><button class="pk-link" id="mineTrace">＋ 上传轨迹包</button><button class="pk-link" id="mineCase">＋ 新建案例</button><span id="mineSize"></span></div>
 <form id="mineForm" class="lc-card" hidden>
 <h2 id="mineHeading"></h2>
 <div class="my-form-row"><label>标题<input id="mineTitle" required maxlength="120"></label><label>目标仓库<select id="mineRepo"><option value="ms">MindSpeed-Agent</option><option value="cann">CANNBot</option><option value="ie">MindIE</option></select></label></div>
@@ -67,8 +79,8 @@
 <p>请先脱敏，移除密钥、个人信息和未授权内容。保存会保留旧版本，不会自动送审或公开。</p>
 <div class="flex"><button id="mineSave" class="pk-link">保存私有版本</button><button type="button" class="link" id="mineCancel">取消</button></div>
 </form><div id="mineItems"></div></div>
-<p class="my-foot">空间按密钥区分所有者。请自行备份文件与密钥。这里的案例是个人草稿，正式知识由目标仓库管理。<a href="https://github.com/zqwenn/ascend-knowledge-hub/blob/main/PERSONAL.md" target="_blank" rel="noopener">权限与送审说明 ↗</a></p>
+<p class="my-foot">可使用 GitHub 身份或个人密钥访问已绑定的空间。请自行备份文件与密钥。这里的案例是个人草稿，正式知识由目标仓库管理。<a href="https://github.com/zqwenn/ascend-knowledge-hub/blob/main/PERSONAL.md" target="_blank" rel="noopener">权限与送审说明 ↗</a></p>
 </section>
 <footer>社区项目 · 非昇腾官方站点　/　正式案例由源仓管理，个人草稿默认私有。<a href="#sync">查看来源与许可 ↗</a></footer>
 </main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
-<script src="usage.js?v=2" defer></script><script src="trajectories.js?v=2" defer></script><script src="storage.js?v=2" defer></script><script src="lifecycle.js?v=3" defer></script><script src="app.js?v=7" defer></script><script src="space.js?v=1" defer></script></body></html>
+<script src="usage.js?v=2" defer></script><script src="trajectories.js?v=2" defer></script><script src="storage.js?v=2" defer></script><script src="lifecycle.js?v=3" defer></script><script src="app.js?v=7" defer></script><script src="space.js?v=2" defer></script></body></html>
