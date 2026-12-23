@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install PyYAML==6.0.3
       - run: python -m unittest discover -v
-      - run: node --test test_agents.mjs test_storage.mjs test_space.mjs
+      - run: node --test test_admin.mjs test_agents.mjs test_storage.mjs test_space.mjs
       - run: python sync.py
       - name: Register indexed versions
         env:

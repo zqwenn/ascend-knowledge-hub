@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://szoylewabiewzzkixpea.supabase.co; form-action 'none'; base-uri 'none'">
+<title>管理员看板 · Ascend Knowledge Hub</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="admin.css">
+<script defer src="admin.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<a href="../" class="brand"><img src="../mark.svg" width="32" height="32" alt="">Ascend Knowledge Hub</a>
+<a href="../#agents">公开看板 ↗</a><button id="exit" hidden>退出</button>
+</div></header>
+<main class="wrap">
+<section id="login">
+ <div class="tag">管理员专用 · 只读</div>
+ <h1>Agent 运营看板</h1>
+ <p>使用独立的管理员密钥查看最近 30 天的统计。个人空间密钥不能用于此页面。</p>
+ <form id="unlock" autocomplete="off">
+  <label for="key">管理员密钥</label>
+  <input id="key" type="password" required autocomplete="off" spellcheck="false" maxlength="69" placeholder="akha_…">
+  <button class="primary">进入看板</button>
+ </form>
+ <small>密钥仅保留在当前页面内存中。刷新或退出后需重新输入。</small>
+</section>
+<div id="status" role="status"></div>
+<section id="panel" hidden>
+ <div class="row"><h1>Agent 运营看板</h1><span class="tag">管理员 · 实时查询</span></div>
+ <form class="row" id="filter" autocomplete="off">
+  <label for="session">会话筛选</label>
+  <input id="session" placeholder="输入会话 UUID，留空查看全部" maxlength="36" spellcheck="false">
+  <button class="primary">查询</button><button type="button" id="reset">查看全部</button>
+ </form>
+ <p id="stamp"></p>
+ <div id="report"></div>
+</section>
+</main>
+</body></html>

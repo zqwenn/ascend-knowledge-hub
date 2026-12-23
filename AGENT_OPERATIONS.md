@@ -35,3 +35,11 @@ python knowledge/hub.py upload --reviewed --title RMSNorm --case card.md --trace
 ## 验证
 
 运行 node --test test_agents.mjs 检查接口。使用空白的回环地址 PostgreSQL 数据库 akh_test，配置 psycopg 连接参数后运行 `python check_agent_ops.py path/to/card.md`。测试需要同级 MindSpeed-Agent 及 #170 的原始卡片，注册临时目录并回滚事务。site/agent-demo.json 是该测试导出的五客户端合成快照。实际 CPU 复测独立执行，结果不作为匿名用户反馈。生产端 /v1/stats/agents 读取每 15 分钟生成的 30 天快照。
+
+## 管理员看板
+
+[独立入口](https://zqwenn.github.io/ascend-knowledge-hub/admin/) 使用只读管理员密钥。登录后显示最近 30 天的实时聚合统计，支持输入一次尝试的会话 UUIDv4 精确筛选。查询、召回、采用、三种验证结果和主观评价单列。案例明细按来源和卡片合并版本，最多返回最近活跃的 100 组。1 个客户端即可看到记录。界面不展示客户端 ID、会话列表、检索词或个人空间内容。请勿公开分享低样本统计或截图。
+
+只在可信设备的上述地址输入密钥，不放在网址或仓库中。页面仅在内存中保留凭据，刷新、退出或距上次成功查询 15 分钟后清空。退出只清除当前页面，密钥泄露时应立即轮换。
+
+部署时先执行 supabase/migrations/202612230002_admin_agents.sql，再为独立的 agent-admin 函数设置 AKH_ADMIN_SHA256。密钥格式为 akha_ 加 32 个随机字节的小写十六进制编码。配置值是完整密钥（不带换行）UTF-8 字节的 SHA-256 小写十六进制摘要。使用受信任的密钥管理器保存原文，轮换时替换摘要并验证旧密钥已失效。函数自行鉴权，仅服务端调用受限 RPC。公开报告仍按每组至少 5 个不同客户端聚合。

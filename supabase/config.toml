@@ -5,3 +5,7 @@ verify_jwt = false
 
 [functions.space]
 verify_jwt = false
+
+[functions.agent-admin]
+# The handler requires a dedicated, read-only credential on every POST.
+verify_jwt = false
