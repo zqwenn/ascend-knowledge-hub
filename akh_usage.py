@@ -228,7 +228,7 @@ def main():
             parser.error("missing command")
         if not consent():
             return subprocess.call(command)
-        proc = subprocess.run(command, stdout=subprocess.PIPE)
+        proc = subprocess.run(command, stdout=subprocess.PIPE, env=dict(os.environ, AKH_WRAPPED="1"))
         sys.stdout.buffer.write(proc.stdout)
         sys.stdout.buffer.flush()
         if proc.returncode==0:

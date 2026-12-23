@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="联合检索 MindSpeed-Agent、CANNBot Knowledge 和 MindIE 推理工程知识，查看跨仓关联、证据覆盖和同步状态。">
 <title>Ascend Knowledge Hub · 昇腾知识索引</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=10">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=11">
 </head><body>
 <header><div class="wrap flex"><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Ascend Knowledge Hub</a>
-<nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a><a href="#usage">使用统计</a><a href="#rsi">案例演进</a><a href="#lifecycle">贡献追踪</a><a href="#space">我的贡献</a></nav>
+<nav><a href="#index">知识索引</a><a href="#topics">跨仓关联</a><a href="#quality">索引评估</a><a href="#sync">同步状态</a><a href="#agents">Agent 运营</a><a href="#usage">使用统计</a><a href="#rsi">案例演进</a><a href="#lifecycle">贡献追踪</a><a href="#space">我的贡献</a></nav>
 <a class="gh" href="https://github.com/zqwenn/ascend-knowledge-hub" target="_blank" rel="noopener">GitHub ↗</a></div></header>
 <main class="wrap">
 <div class="banner">
@@ -28,6 +28,10 @@
 <div id="items"></div><div class="flex pages"><span id="page"></span><button id="prev">← 上一页</button><button id="next">下一页 →</button></div>
 </section>
 <section id="topics" hidden></section><section id="quality" hidden></section><section id="sync" hidden></section>
+<section id="agents" hidden>
+<div class="flex"><h2>Agent 运营</h2><button class="link" id="opsLive">刷新线上统计</button><button class="link" id="opsDemo">RMSNorm 回放</button><span class="note" role="status" id="opsStatus"></span></div>
+<div id="opsBody"></div>
+</section>
 <section id="usage" hidden>
 <div class="flex"><h2>使用统计</h2><button class="link">刷新统计 ↻</button><span class="note" role="status"></span></div>
 <p>仅统计自愿参与的客户端。按 UTC 自然日汇总，至少 5 个不同客户端的分组才公开。横线表示暂无可公开数据。</p>
@@ -83,4 +87,4 @@
 </section>
 <footer>社区项目 · 非昇腾官方站点　/　正式案例由源仓管理，个人草稿默认私有。<a href="#sync">查看来源与许可 ↗</a></footer>
 </main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
-<script src="usage.js?v=2" defer></script><script src="trajectories.js?v=2" defer></script><script src="storage.js?v=2" defer></script><script src="lifecycle.js?v=3" defer></script><script src="app.js?v=7" defer></script><script src="space.js?v=2" defer></script></body></html>
+<script src="usage.js?v=2" defer></script><script src="trajectories.js?v=2" defer></script><script src="storage.js?v=2" defer></script><script src="lifecycle.js?v=3" defer></script><script src="agents.js?v=1" defer></script><script src="app.js?v=8" defer></script><script src="space.js?v=2" defer></script></body></html>

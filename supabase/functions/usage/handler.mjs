@@ -28,7 +28,7 @@ export async function handle(req, rpc) {
       const traces=/^cards\/([a-f0-9]{64})\/trajectories$/.exec(path);
       if(traces)return reply(await rpc('akh_trajectories',{target:traces[1]}));
       const match=/^cards\/([a-f0-9]{64})\/stats$/.exec(path);
-      const report=match?'card/'+match[1]:/^stats\/(overview|cards|rsi|unused)$/.exec(path)?.[1];
+      const report=match?'card/'+match[1]:/^stats\/(agents|overview|cards|rsi|unused)$/.exec(path)?.[1];
       if(!report)return reply({},404);
       return reply(await rpc('akh_read',{report}));
     }
@@ -42,6 +42,16 @@ export async function handle(req, rpc) {
     }
     let body;
     try{body=JSON.parse(text)}catch{return reply({},400)}
+    if(path==='events/batch' && body?.events?.[0]?.kind==='query'){
+      const query=body.events[0];
+      if(Object.keys(body).length!==2 || !Array.isArray(body.events) || body.events.length!==1 ||
+         Object.keys(query).length!==6 || query.channel!=='ms' ||
+         ![body.client,query.id,query.session].every(x=>typeof x==='string'&&uuid.test(x)) ||
+         ![query.returned,query.matched].every(x=>Number.isInteger(x)&&x>=0&&x<=100000) ||
+         query.matched>query.returned)return reply({},400);
+      const accepted=await rpc('akh_query',{actor:body.client,item:query});
+      return accepted<0?reply({},429):reply({accepted});
+    }
     if(path==='reproductions'){
       const integer=(v,limit)=>Number.isInteger(v)&&v>=0&&v<=limit;
       if(!body||Object.keys(body).length!==4||

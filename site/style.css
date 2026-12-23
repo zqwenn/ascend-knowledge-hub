@@ -155,3 +155,13 @@ nav{gap:18px}
 #mineGithub:hover{background:#304565}
 #mineGithubTools label{margin:0;max-width:100%}
 @media(max-width:740px){#githubWelcome{align-items:flex-start;flex-direction:column;gap:12px}}
+
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:18px 0}
+.ops-grid div{background:#f2f6ff;padding:16px;border-radius:12px;font-size:13px;color:#465479}
+.ops-grid strong{display:block;font-size:26px;color:#153670;margin-top:5px}
+.ops-day{display:grid;grid-template-columns:95px 1fr 60px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.ops-day i{background:#255aec;height:10px;border-radius:4px}
+#agents .ops-demo{border-left:4px solid #cf8300;background:#fff8e8}
+#agents p{line-height:1.8}
+@media(max-width:1250px){header .flex{height:auto;flex-wrap:wrap}nav{width:100%;order:3;justify-content:space-evenly}}
+@media(max-width:740px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0}}

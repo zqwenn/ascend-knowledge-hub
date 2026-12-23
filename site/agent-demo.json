@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T03:45:04.356135+00:00",
+  "data": {
+    "days": [
+      {
+        "day": "2026-12-23",
+        "calls": 6
+      }
+    ],
+    "queries": {
+      "calls": 6,
+      "misses": 1,
+      "devices": 5,
+      "matched": 5,
+      "returned": 5
+    },
+    "channels": [
+      {
+        "adopted": 5,
+        "channel": "ms",
+        "devices": 5,
+        "feedback": 1,
+        "rejected": 1,
+        "verified": 3,
+        "retrieved": 5,
+        "inconclusive": 1
+      }
+    ]
+  }
+}
